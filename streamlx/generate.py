@@ -64,6 +64,29 @@ def model_size_gb(model_dir: str) -> float:
                for f in Path(model_dir).glob("*.safetensors")) / 1e9
 
 
+def process_disk_read_bytes():
+    """Bytes macOS charges to this process via proc_pid_rusage, if available."""
+    if sys.platform != "darwin":
+        return None
+    import ctypes as ct
+
+    # <sys/resource.h>, rusage_info_v2: the v1 prefix precedes the I/O counters.
+    class RusageV2(ct.Structure):
+        _fields_ = [("uuid", ct.c_uint8 * 16), ("v1", ct.c_uint64 * 16),
+                    ("diskio_bytesread", ct.c_uint64), ("diskio_byteswritten", ct.c_uint64)]
+
+    try:
+        call = ct.CDLL("/usr/lib/libproc.dylib").proc_pid_rusage
+        call.argtypes = [ct.c_int, ct.c_int, ct.c_void_p]
+        call.restype = ct.c_int
+        info = RusageV2()
+        if call(os.getpid(), 2, ct.byref(info)) == 0:
+            return info.diskio_bytesread
+    except (OSError, AttributeError):
+        pass
+    return None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", required=True)
@@ -88,7 +111,11 @@ def main() -> int:
                     help="tokens in flight with a draft head (default: 3 "
                          "for Qwen3.8 and Inkling 2, 6 for DeepSeek-V4.1, "
                          "else 4)")
+    ap.add_argument("--report-json", type=Path, metavar="NEW_FILE",
+                    help="write generated token IDs, text, and timing to a new JSON file")
     args = ap.parse_args()
+    if args.report_json and args.report_json.exists():
+        ap.error(f"report already exists: {args.report_json}")
     from streamlx.pipeline_adapters import default_draft, headless_adapter
 
     size = model_size_gb(args.model)
@@ -96,6 +123,7 @@ def main() -> int:
     print(f"model: {Path(args.model).name}  ({size:.0f} GB weights)")
     mx.set_cache_limit(2 * 2**30)   # MLX's own would keep ~all freed buffers
 
+    run_start = time.perf_counter()
     t0 = time.time()
     auto = args.budget_gib is None   # sized below, once the rest is resident
     model, tokenizer, pools, reader = load_streaming_model(
@@ -182,7 +210,8 @@ def main() -> int:
                 detok.add_token(t)
                 print(detok.last_segment, end="", flush=True)
 
-        t0 = time.time()
+        disk_before = process_disk_read_bytes() if args.report_json else None
+        decode_start = time.perf_counter()
         dec = None
         if ad is not None:
             from streamlx.pipeline import PipelinedDecoder
@@ -226,7 +255,7 @@ def main() -> int:
         n = len([t for t in out if t not in eos])
         detok.finalize()
         print(detok.last_segment)
-        dt = time.time() - t0
+        dt = time.perf_counter() - decode_start
 
     st = aggregate_stats(pools)
     peak = mx.get_peak_memory() / 1e9
@@ -246,6 +275,25 @@ def main() -> int:
               f"{dec.plain_steps} plain steps"
               + (f", gate {gate['decisions'] or gate['arm']}" if gate else "")
               + " ---")
+    if args.report_json:
+        disk_after = process_disk_read_bytes()
+        report = {
+            "model": str(Path(args.model).resolve()),
+            "expert_pack": str(reader.expert_pack.path) if reader.expert_pack else None,
+            "prompt_tokens": len(ids), "token_ids": [int(t) for t in out],
+            "text": detok.text, "completion_tokens": n,
+            "load_and_prefill_seconds": decode_start - run_start,
+            "decode_seconds": dt, "tokens_per_second": n / dt,
+            "decode_reads": reader.reads, "decode_bytes": reader.bytes_read,
+            "darwin_process_disk_read_bytes": disk_after,
+            "darwin_decode_disk_read_bytes": (disk_after - disk_before
+                                              if disk_after is not None and disk_before is not None
+                                              else None),
+            "expert_pool_bytes": budget, "peak_mlx_bytes": mx.get_peak_memory(),
+        }
+        with args.report_json.open("x", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+            f.write("\n")
     return 0
 
 

@@ -1,0 +1,471 @@
+{
+  "workload": "Single greedy chat request after server preload. New process and empty prompt cache per run.",
+  "checkpoint_revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+  "model": "d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp",
+  "resident_experts_per_layer": 64,
+  "total_experts_per_layer": 512,
+  "trunk_layers": 48,
+  "resident_expert_bytes": 8493465600,
+  "omlx_version": "0.8.5rc2",
+  "arm_order": [
+    "omlx-1",
+    "omlx-2",
+    "compact-1",
+    "compact-2",
+    "compact-3",
+    "omlx-3",
+    "compact-4",
+    "omlx-4"
+  ],
+  "medians": {
+    "compact": {
+      "first_visible_text_s": 3.1048607914999593,
+      "total_s": 7.81178866650589,
+      "server_decode_tps": 10.265082082314704
+    },
+    "omlx": {
+      "first_visible_text_s": 3.7697658545002923,
+      "total_s": 8.568464333999145,
+      "server_decode_tps": 9.68
+    }
+  },
+  "runs": [
+    {
+      "label": "omlx-1",
+      "started_utc": "2026-12-03T23:26:07.845792+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "input_tokens": 29,
+        "output_tokens": 48,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 8.45,
+        "time_to_first_visible_token": 8.58,
+        "total_time": 13.44,
+        "prompt_eval_duration": 8.45,
+        "generation_duration": 4.99,
+        "prompt_tokens_per_second": 3.43,
+        "generation_tokens_per_second": 9.62
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 8.683009416999994,
+      "total_s": 13.539668166995398,
+      "server_decode_tps": 9.62,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 9.678012856147673,
+      "first_event_tokens": null,
+      "content_events": 20,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> int | None:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The",
+      "output_utf8_length": 197,
+      "output_sha256": "09ca10f79d4aa05e02112a2734646c6c80fef6d097a9cfd6c19679eb5855756f"
+    },
+    {
+      "label": "omlx-2",
+      "started_utc": "2026-12-03T23:26:53.279073+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "input_tokens": 29,
+        "output_tokens": 48,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 3.44,
+        "time_to_first_visible_token": 3.56,
+        "total_time": 8.41,
+        "prompt_eval_duration": 3.44,
+        "generation_duration": 4.96,
+        "prompt_tokens_per_second": 8.42,
+        "generation_tokens_per_second": 9.67
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.6125340839935234,
+      "total_s": 8.460654166992754,
+      "server_decode_tps": 9.67,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 9.69530417995773,
+      "first_event_tokens": null,
+      "content_events": 19,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> int | None:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The",
+      "output_utf8_length": 197,
+      "output_sha256": "09ca10f79d4aa05e02112a2734646c6c80fef6d097a9cfd6c19679eb5855756f"
+    },
+    {
+      "label": "compact-1",
+      "started_utc": "2026-12-03T23:27:21.801680+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.350995500004501,
+      "total_s": 8.035521541998605,
+      "server_decode_tps": 10.249802182675682,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 10.038060892604578,
+      "first_event_tokens": null,
+      "content_events": 48,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> any:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The 'first",
+      "output_utf8_length": 197,
+      "output_sha256": "fe24edea820b82e0de89a6e120b20f0043045c9ecb167bce8ce44f0ee5233c1d"
+    },
+    {
+      "label": "compact-2",
+      "started_utc": "2026-12-03T23:27:31.775625+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.09806099999696,
+      "total_s": 7.768673375001526,
+      "server_decode_tps": 10.280361981953726,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 10.068068894234276,
+      "first_event_tokens": null,
+      "content_events": 48,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> any:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The 'first",
+      "output_utf8_length": 197,
+      "output_sha256": "fe24edea820b82e0de89a6e120b20f0043045c9ecb167bce8ce44f0ee5233c1d"
+    },
+    {
+      "label": "compact-3",
+      "started_utc": "2026-12-03T23:27:41.518950+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.1116605830029584,
+      "total_s": 7.854903958010254,
+      "server_decode_tps": 10.122793884800268,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 9.913764398981238,
+      "first_event_tokens": null,
+      "content_events": 48,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> any:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The 'first",
+      "output_utf8_length": 197,
+      "output_sha256": "fe24edea820b82e0de89a6e120b20f0043045c9ecb167bce8ce44f0ee5233c1d"
+    },
+    {
+      "label": "omlx-3",
+      "started_utc": "2026-12-03T23:28:27.710663+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "input_tokens": 29,
+        "output_tokens": 48,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 3.54,
+        "time_to_first_visible_token": 3.65,
+        "total_time": 8.42,
+        "prompt_eval_duration": 3.54,
+        "generation_duration": 4.88,
+        "prompt_tokens_per_second": 8.19,
+        "generation_tokens_per_second": 9.84
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.7217751249991124,
+      "total_s": 8.485230459002196,
+      "server_decode_tps": 9.84,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 9.867443665358943,
+      "first_event_tokens": null,
+      "content_events": 19,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> int | None:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The",
+      "output_utf8_length": 197,
+      "output_sha256": "09ca10f79d4aa05e02112a2734646c6c80fef6d097a9cfd6c19679eb5855756f"
+    },
+    {
+      "label": "compact-4",
+      "started_utc": "2026-12-03T23:28:47.713274+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.094075625005644,
+      "total_s": 7.738767999995616,
+      "server_decode_tps": 10.33803832908304,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 10.124383073816954,
+      "first_event_tokens": null,
+      "content_events": 48,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> any:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The 'first",
+      "output_utf8_length": 197,
+      "output_sha256": "fe24edea820b82e0de89a6e120b20f0043045c9ecb167bce8ce44f0ee5233c1d"
+    },
+    {
+      "label": "omlx-4",
+      "started_utc": "2026-12-03T23:29:17.292381+00:00",
+      "request": {
+        "model": "Qwen3.8-Flash-Next-oQ4e-mtp",
+        "messages": [
+          {
+            "role": "user",
+            "content": "Write a Python function that returns the first duplicate in a list. Include one test."
+          }
+        ],
+        "temperature": 0,
+        "max_tokens": 48,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "usage": {
+        "prompt_tokens": 29,
+        "completion_tokens": 48,
+        "total_tokens": 77,
+        "input_tokens": 29,
+        "output_tokens": 48,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0
+        },
+        "time_to_first_token": 3.65,
+        "time_to_first_visible_token": 3.77,
+        "total_time": 8.6,
+        "prompt_eval_duration": 3.65,
+        "generation_duration": 4.95,
+        "prompt_tokens_per_second": 7.95,
+        "generation_tokens_per_second": 9.69
+      },
+      "prompt_tokens": 29,
+      "completion_tokens": 48,
+      "cached_tokens": 0,
+      "finish_reason": "length",
+      "first_visible_text_s": 3.817756584001472,
+      "total_s": 8.651698208996095,
+      "server_decode_tps": 9.69,
+      "client_steady_decode_tps": null,
+      "client_steady_estimate_tps": 9.723601959396172,
+      "first_event_tokens": null,
+      "content_events": 20,
+      "output": "```python\ndef find_first_duplicate(lst: list) -> int | None:\n    \"\"\"\n    Returns the first duplicate element in a list.\n    A duplicate is defined as an element that appears more than once.\n    The",
+      "output_utf8_length": 197,
+      "output_sha256": "09ca10f79d4aa05e02112a2734646c6c80fef6d097a9cfd6c19679eb5855756f"
+    }
+  ],
+  "omlx_release": {
+    "release": "0.8.5rc2",
+    "commit": "f049d8aec8ebe8648fc36a1a008a7613ccc44e4e",
+    "release_url": "https://github.com/jundot/omlx/releases/tag/v0.8.5rc2",
+    "official_asset": "oMLX-0.8.5rc2-macos26-27.dmg",
+    "asset_sha256": "223ee25558ec70641f125fe078c6e5a14827e217b615b5cf8bcbdea0167413dd",
+    "bundled_versions": {
+      "mlx": "0.32.5",
+      "mlx-lm": "0.32.3.dev8+g0d4d3d04f",
+      "mlx-vlm": "0.8.1"
+    },
+    "settings": {
+      "moe_expert_offload_enabled": true,
+      "moe_expert_offload_resident_fraction": 0.125,
+      "qwen4_ple_ssd_offload": true,
+      "mtp_enabled": false,
+      "vlm_mtp_enabled": false,
+      "dflash_enabled": false,
+      "enable_thinking": false,
+      "temperature": 0,
+      "repetition_penalty": 1.0,
+      "max_concurrent_requests": 1,
+      "prefix_cache": "disabled",
+      "memory_guard_custom_ceiling_gib": 24
+    },
+    "confirmed": {
+      "expert_layers": 48,
+      "experts_per_layer": 512,
+      "resident_experts_per_layer": 64,
+      "resident_expert_weight_bytes": 8493465600,
+      "full_expert_weight_bytes": 67947724800,
+      "native_staging_active": true,
+      "native_staging_allocated_bytes": 114032640,
+      "engine": "VLMBatchedEngine",
+      "ple_on_ssd": true
+    }
+  }
+}

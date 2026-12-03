@@ -1,0 +1,150 @@
+"""Compare disk layouts on one Mac using the same local checkpoint.
+
+Run with the Python environment used by Streamlx. For example:
+
+    python benchmarks/compare_pack.py MODEL PACK --out NEW_RESULTS
+    python benchmarks/compare_pack.py MODEL FULL --compact COMPACT --out NEW_RESULTS
+
+Each arm starts a fresh generator. One block runs stock, packed, packed,
+stock. A second block reverses the order. With --compact, each block runs all
+six permutations of stock, full and compact. The OS controls its file cache.
+The CLI decode timer starts after prefill selects the first output token.
+Its token rate includes that token, just like the upstream CLI.
+"""
+
+import argparse
+from itertools import permutations
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import statistics
+import subprocess
+import sys
+import time
+from importlib.metadata import version
+
+
+def swap_used_mib():
+    result = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True,
+                            text=True, check=True)
+    match = re.search(r"used\s*=\s*([\d.]+)M", result.stdout)
+    return float(match.group(1)) if match else None
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("model", type=Path)
+    parser.add_argument("pack", type=Path)
+    parser.add_argument("--compact", type=Path, help="also compare a compact pack")
+    parser.add_argument("--out", type=Path, required=True,
+                        help="new directory for raw JSON and generation logs")
+    parser.add_argument("--blocks", type=int, default=1,
+                        help="four runs per block for two arms, eighteen for three")
+    parser.add_argument("--tokens", type=int, default=48)
+    parser.add_argument("--budget-gib", type=float, default=8.0)
+    parser.add_argument("--prompt", default="Write a Python function that returns the "
+                        "first duplicate in a list. Include one test.")
+    args = parser.parse_args()
+    if min(args.tokens, args.blocks, args.budget_gib) <= 0:
+        parser.error("--tokens, --blocks and --budget-gib must all be positive")
+    model, pack, out = (p.resolve() for p in (args.model, args.pack, args.out))
+    arms = {"stock": None, "packed": pack}
+    if args.compact:
+        arms = {"stock": None, "full": pack, "compact": args.compact.resolve()}
+    if not model.is_dir():
+        parser.error(f"missing checkpoint directory: {model}")
+    sizes = {"stock": 0}
+    for mode, directory in arms.items():
+        if directory is None:
+            continue
+        manifest = directory / "manifest.json"
+        if not manifest.is_file():
+            parser.error(f"missing pack manifest: {manifest}")
+        meta = json.loads(manifest.read_text())
+        if args.compact and meta.get("layout", "full") != mode:
+            parser.error(f"the {mode} directory does not contain a {mode} pack")
+        sizes[mode] = meta["payload_bytes"]
+    out.mkdir(parents=True, exist_ok=False)
+    source = Path(__file__).resolve().parents[1]
+    command = [sys.executable, "-B", "-u", "-m", "streamlx", "generate", str(model),
+               "--budget-gib", str(args.budget_gib), "--max-tokens", str(args.tokens),
+               "--draft-head", "none", "--chat-template-args", '{"enable_thinking":false}',
+               "--prompt", args.prompt]
+    env = {**os.environ, "PYTHONPATH": str(source), "HF_HUB_OFFLINE": "1"}
+    env.pop("STREAMLX_EXPERT_PACK", None)
+    results = []
+    reference = None
+    for block in range(args.blocks):
+        order = ("stock", "packed", "packed", "stock")
+        if block % 2:
+            order = ("packed", "stock", "stock", "packed")
+        if args.compact:
+            order = [arm for sequence in permutations(arms) for arm in sequence]
+        for arm in order:
+            run = len(results) + 1
+            prefix = out / f"{run:02d}-{arm}"
+            report = prefix.with_suffix(".json")
+            arm_pack = arms[arm]
+            run_env = env if arm_pack is None else {**env, "STREAMLX_EXPERT_PACK": str(arm_pack)}
+            print(f"Run {run}: {arm}", flush=True)
+            swap_before = swap_used_mib()
+            start = time.perf_counter()
+            with prefix.with_suffix(".log").open("x") as log:
+                subprocess.run([*command, "--report-json", str(report)], env=run_env,
+                               cwd=source, stdout=log, stderr=subprocess.STDOUT, check=True)
+            wall = time.perf_counter() - start
+            record = json.loads(report.read_text())
+            expected_payload = str(arm_pack / "experts.bin") if arm_pack else None
+            if record["expert_pack"] != expected_payload:
+                raise RuntimeError(f"{arm} did not use the requested disk layout")
+            if not record["completion_tokens"] or not record["text"].strip():
+                raise RuntimeError(f"{arm} produced no visible answer")
+            if reference is None:
+                reference = record
+            exact = (record["token_ids"] == reference["token_ids"]
+                     and record["text"] == reference["text"])
+            result = dict(run=run, arm=arm, report=report.name, exact=exact,
+                          wall_seconds=wall, swap_before_mib=swap_before,
+                          swap_after_mib=swap_used_mib())
+            for field in ("prompt_tokens", "completion_tokens", "tokens_per_second",
+                          "decode_reads", "decode_bytes", "peak_mlx_bytes",
+                          "load_and_prefill_seconds", "decode_seconds",
+                          "darwin_decode_disk_read_bytes", "darwin_process_disk_read_bytes"):
+                result[field] = record[field]
+            results.append(result)
+            print(f"  {record['tokens_per_second']:.2f} tok/s, "
+                  f"{record['decode_reads']:,} reads, "
+                  f"{record['decode_bytes'] / 1e9:.2f} GB, exact={exact}", flush=True)
+
+    medians = {}
+    for arm in arms:
+        group = [r for r in results if r["arm"] == arm]
+        medians[arm] = {k: statistics.median(r[k] for r in group)
+                        for k in ("tokens_per_second", "decode_reads", "decode_bytes",
+                                  "wall_seconds", "peak_mlx_bytes",
+                                  "load_and_prefill_seconds", "decode_seconds",
+                                  "darwin_decode_disk_read_bytes", "darwin_process_disk_read_bytes")
+                        if all(r[k] is not None for r in group)}
+    matched = all(r["exact"] for r in results)
+    summary = dict(model=str(model), pack=str(pack), command=command,
+                   arms={arm: str(path) if path else None for arm, path in arms.items()},
+                   extra_payload_bytes=sizes,
+                   file_cache="OS-managed across fresh processes; no eviction or volume remount",
+                   disk_accounting="macOS proc_pid_rusage v2 process I/O; independent of Streamlx read counts",
+                   machine=platform.machine(), macos=platform.mac_ver()[0],
+                   chip=subprocess.check_output(["sysctl", "-n", "machdep.cpu.brand_string"],
+                                                text=True).strip(),
+                   python=platform.python_version(), mlx=version("mlx"), mlx_lm=version("mlx-lm"),
+                   runs=results, medians=medians, exact_tokens_and_text=matched)
+    (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    for arm, values in medians.items():
+        print(f"{arm}: median {values['tokens_per_second']:.2f} tok/s, "
+              f"{values['decode_reads']:,.0f} reads, {values['wall_seconds']:.2f}s wall")
+    print(f"All token IDs and output text match: {matched}")
+    return 0 if matched else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

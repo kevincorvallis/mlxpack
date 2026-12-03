@@ -1,0 +1,11 @@
+{
+  "full_payload_sha256_verified": "4350036f7f96755dd18c2cf992468e68d1f0f728fd8bec28ae7ef23ce97d5d4d",
+  "sampled_source_rows_equal": 1296,
+  "sampled_source_bytes": 398131200,
+  "layers": 48,
+  "experts_sampled_per_layer": [
+    "first",
+    "middle",
+    "last"
+  ]
+}

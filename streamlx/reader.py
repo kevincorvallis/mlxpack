@@ -31,6 +31,9 @@ _SCRATCH = threading.local()
 # merging stops at this size (one range alone, up to max_span, reads
 # straight into its buffer): bounds each worker's scratch and the copies.
 _MERGE_MAX = 2 * 1024 * 1024
+# A Qwen3 MoE expert has 2.64 MiB of contiguous packed rows. Read these
+# together without enlarging scratch reads on the original tensor shards.
+_PACK_MERGE_MAX = 4 * 1024 * 1024
 
 
 def _scratch(n: int) -> memoryview:
@@ -63,6 +66,11 @@ class ExpertReader:
     def __init__(self, index: SafetensorsIndex, workers: int = 6,
                  merge_gap: int = 64 * 1024, max_span: int = 16 * 1024 * 1024):
         self.index = index
+        self.expert_pack = None
+        pack_dir = os.environ.get("STREAMLX_EXPERT_PACK")
+        if pack_dir and index is not None:
+            from .expert_pack import ExpertPack
+            self.expert_pack = ExpertPack.open(index, pack_dir)
         self.merge_gap = merge_gap
         self.max_span = max_span
         self._fds: dict[str, int] = {}
@@ -82,7 +90,14 @@ class ExpertReader:
         with self._fd_lock:
             fd = self._fds.get(path)
             if fd is None:
-                fd = self._fds[path] = open_nocache(path)
+                fd = open_nocache(path)
+                try:
+                    if self.expert_pack is not None and path == self.expert_pack.path:
+                        self.expert_pack.check_fd(fd)
+                except BaseException:
+                    os.close(fd)
+                    raise
+                self._fds[path] = fd
             return fd
 
     # -- planning ------------------------------------------------------------
@@ -117,15 +132,19 @@ class ExpertReader:
         """requests: [(path, off, n, buf)] -> spans [(path, off, n, items)]
         where each item is a writable view or an int gap length to skip.
         Adjacent ranges (and gaps <= merge_gap) coalesce into one span read
-        with a single preadv, up to _MERGE_MAX bytes."""
+        with a single preadv. Packed rows with no gap have a larger cap."""
         spans = []
+        shard_limit = min(self.max_span, _MERGE_MAX)
+        pack_limit = min(self.max_span, _PACK_MERGE_MAX)
+        pack_path = self.expert_pack.path if self.expert_pack is not None else None
         for path, off, n, buf in sorted(requests, key=lambda r: (r[0], r[1])):
             if spans:
                 s_path, s_off, s_n, items = spans[-1]
                 gap = off - (s_off + s_n)
-                if (path == s_path and 0 <= gap <= merge_gap
-                        and (off + n) - s_off <= min(self.max_span,
-                                                     _MERGE_MAX)):
+                packed = path == pack_path
+                limit = pack_limit if packed else shard_limit
+                if (path == s_path and 0 <= gap <= (0 if packed else merge_gap)
+                        and (off + n) - s_off <= limit):
                     if gap > 0:
                         items.append(gap)
                     items.append(buf)
@@ -246,6 +265,14 @@ class ExpertReader:
 
     # -- expert-level API ----------------------------------------------------
 
+    def expert_row(self, loc: TensorLoc, expert: int) -> tuple[str, int, int]:
+        """Locate a sparse expert row, using the pack when it covers this tensor."""
+        if self.expert_pack is not None:
+            row = self.expert_pack.row(loc, expert)
+            if row is not None:
+                return row
+        return loc.expert_range(expert)
+
     @staticmethod
     def _stored(raw: memoryview, loc: TensorLoc) -> mx.array:
         """The bytes as an mx array of their stored dtype: a data-only array
@@ -272,7 +299,7 @@ class ExpertReader:
                     if len(loc.shape) == 1:
                         small[(e, proj, part)] = mx.array(self._vector(loc)[e])
                         continue
-                    path, off, n = loc.expert_range(e)
+                    path, off, n = self.expert_row(loc, e)
                     requests.append(((e, proj, part), path, off, n))
                     locs[(e, proj, part)] = loc
         out = self.read_ranges(

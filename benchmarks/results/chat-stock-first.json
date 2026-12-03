@@ -1,0 +1,169 @@
+{
+  "started_utc": "2026-12-03T23:02:51.584590+00:00",
+  "exact_visible_text": [
+    true,
+    true
+  ],
+  "zero_cached_tokens": true,
+  "matched_usage": [
+    true,
+    true
+  ],
+  "finished_utc": "2026-12-03T23:04:29.021015+00:00",
+  "model": "d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp",
+  "settings": {
+    "memory_limit_gib": 24,
+    "draft_head": "auto",
+    "temperature": 0,
+    "max_tokens": 128,
+    "enable_thinking": false
+  },
+  "arms": {
+    "stock": {
+      "server_ready_s": 3.526303457998438,
+      "samples": [
+        {
+          "name": "score",
+          "first_text_s": 15.016384207992814,
+          "total_s": 26.963107957999455,
+          "usage": {
+            "prompt_tokens": 1921,
+            "completion_tokens": 128,
+            "total_tokens": 2049,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "finish": "length",
+          "answer": "Replace the 73 functions with one parameterized function:\n\n```python\ndef score(items, threshold):\n    return sum(x * (threshold + 2) for x in items if x > threshold)\n```\n\n**Edge Case 1: Empty Input.** If `items` is `[]`, the generator yields nothing, returning `0`. This is correct but must be explicitly tested to ensure no `TypeError` occurs during summation.\n\n**Edge Case 2: Boundary Values.** If `items` contains values exactly equal to `threshold` (e.g., `[5]` with `threshold=5`),",
+          "answer_sha256": "96df0cbde8796c9555362ea2b95afdc8b20bf44d9773fa9f4ac2ebd7eb8ce011",
+          "prompt_sha256": "7a5efc106bbddb41941050313f3fd24bd7cd8712260145bc8312bb807c0366c1",
+          "server": {
+            "prefill_tokens": 1921.0,
+            "prefill_tps": 135.5,
+            "decode_tokens": 128.0,
+            "decode_tps": 10.7,
+            "miss_pct": 20.7,
+            "gb_read": 94.8,
+            "ssd_restored_tokens": 0.0,
+            "prompt_tokens": 1921.0,
+            "peak_gib": 20.1,
+            "pools_gib": 14.5,
+            "draft_accepted": 54,
+            "draft_tried": 75,
+            "raw": "[streamlx] prefill 1921 tok @ 135.5 tok/s | decode 128 tok @ 10.7 tok/s | miss 20.7% | 94.8 GB read | kv: 0 of 1921 tok from SSD, 0.1 GB stored | drafts 54/75, gate on | peak 20.1 GiB, pools 14.5 GiB",
+            "read_calls": 163653,
+            "bytes_requested": 94817894400
+          }
+        },
+        {
+          "name": "measure",
+          "first_text_s": 11.252717124996707,
+          "total_s": 21.004604708999977,
+          "usage": {
+            "prompt_tokens": 2002,
+            "completion_tokens": 128,
+            "total_tokens": 2130,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "finish": "length",
+          "answer": "Replace the 73 functions with one parameterized function: `def measure(items, threshold): return sum(x * (101 + threshold) for x in items if x > threshold)`. This eliminates redundancy while preserving logic.\n\n**Edge Case 1: Empty Input.** If `items` is empty, the generator yields nothing, returning `0`. This is correct but must be explicitly tested to ensure no `TypeError` occurs during summation.\n\n**Edge Case 2: Boundary Values.** If `items` contains values exactly equal to `threshold` (e.g., `threshold=5`, `items=[5]",
+          "answer_sha256": "23ca8c737b66c4bbe06c570a901ebc31396f7d8d1d09ac166c4b4653a528199e",
+          "prompt_sha256": "99aca87f920c5f3b61468c2461f8fbe3d90eb6a52c132868d209cf323619022a",
+          "server": {
+            "prefill_tokens": 2002.0,
+            "prefill_tps": 180.7,
+            "decode_tokens": 128.0,
+            "decode_tps": 13.1,
+            "miss_pct": 17.8,
+            "gb_read": 74.0,
+            "ssd_restored_tokens": 0.0,
+            "prompt_tokens": 2002.0,
+            "peak_gib": 21.7,
+            "pools_gib": 16.1,
+            "draft_accepted": 64,
+            "draft_tried": 77,
+            "raw": "[streamlx] prefill 2002 tok @ 180.7 tok/s | decode 128 tok @ 13.1 tok/s | miss 17.8% | 74.0 GB read | kv: 0 of 2002 tok from SSD, 0.4 GB stored | drafts 64/77, gate on | peak 21.7 GiB, pools 16.1 GiB",
+            "read_calls": 151422,
+            "bytes_requested": 73978368000
+          }
+        }
+      ]
+    },
+    "packed": {
+      "server_ready_s": 3.369710583006963,
+      "samples": [
+        {
+          "name": "score",
+          "first_text_s": 12.263388125007623,
+          "total_s": 22.650697125005536,
+          "usage": {
+            "prompt_tokens": 1921,
+            "completion_tokens": 128,
+            "total_tokens": 2049,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "finish": "length",
+          "answer": "Replace the 73 functions with one parameterized function:\n\n```python\ndef score(items, threshold):\n    return sum(x * (threshold + 2) for x in items if x > threshold)\n```\n\n**Edge Case 1: Empty Input.** If `items` is `[]`, the generator yields nothing, returning `0`. This is correct but must be explicitly tested to ensure no `TypeError` occurs during summation.\n\n**Edge Case 2: Boundary Values.** If `items` contains values exactly equal to `threshold` (e.g., `[5]` with `threshold=5`),",
+          "answer_sha256": "96df0cbde8796c9555362ea2b95afdc8b20bf44d9773fa9f4ac2ebd7eb8ce011",
+          "prompt_sha256": "7a5efc106bbddb41941050313f3fd24bd7cd8712260145bc8312bb807c0366c1",
+          "server": {
+            "prefill_tokens": 1921.0,
+            "prefill_tps": 160.3,
+            "decode_tokens": 128.0,
+            "decode_tps": 12.3,
+            "miss_pct": 20.8,
+            "gb_read": 94.8,
+            "ssd_restored_tokens": 0.0,
+            "prompt_tokens": 1921.0,
+            "peak_gib": 20.1,
+            "pools_gib": 14.5,
+            "draft_accepted": 54,
+            "draft_tried": 74,
+            "raw": "[streamlx] prefill 1921 tok @ 160.3 tok/s | decode 128 tok @ 12.3 tok/s | miss 20.8% | 94.8 GB read | kv: 0 of 1921 tok from SSD, 0.1 GB stored | drafts 54/74, gate on | peak 20.1 GiB, pools 14.5 GiB",
+            "read_calls": 52017,
+            "bytes_requested": 94765670400
+          }
+        },
+        {
+          "name": "measure",
+          "first_text_s": 10.972229042003164,
+          "total_s": 19.392330250004306,
+          "usage": {
+            "prompt_tokens": 2002,
+            "completion_tokens": 128,
+            "total_tokens": 2130,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            }
+          },
+          "finish": "length",
+          "answer": "Replace the 73 functions with one parameterized function: `def measure(items, threshold): return sum(x * (101 + threshold) for x in items if x > threshold)`. This eliminates redundancy while preserving logic.\n\n**Edge Case 1: Empty Input.** If `items` is empty, the generator yields nothing, returning `0`. This is correct but must be explicitly tested to ensure no `TypeError` occurs during summation.\n\n**Edge Case 2: Boundary Values.** If `items` contains values exactly equal to `threshold` (e.g., `threshold=5`, `items=[5]",
+          "answer_sha256": "23ca8c737b66c4bbe06c570a901ebc31396f7d8d1d09ac166c4b4653a528199e",
+          "prompt_sha256": "99aca87f920c5f3b61468c2461f8fbe3d90eb6a52c132868d209cf323619022a",
+          "server": {
+            "prefill_tokens": 2002.0,
+            "prefill_tps": 185.3,
+            "decode_tokens": 128.0,
+            "decode_tps": 15.2,
+            "miss_pct": 17.9,
+            "gb_read": 74.9,
+            "ssd_restored_tokens": 0.0,
+            "prompt_tokens": 2002.0,
+            "peak_gib": 21.7,
+            "pools_gib": 16.1,
+            "draft_accepted": 71,
+            "draft_tried": 86,
+            "raw": "[streamlx] prefill 2002 tok @ 185.3 tok/s | decode 128 tok @ 15.2 tok/s | miss 17.9% | 74.9 GB read | kv: 0 of 2002 tok from SSD, 0.4 GB stored | drafts 71/86, gate on | peak 21.7 GiB, pools 16.1 GiB",
+            "read_calls": 59871,
+            "bytes_requested": 74865254400
+          }
+        }
+      ]
+    }
+  }
+}

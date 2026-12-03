@@ -1,0 +1,78 @@
+# Benchmark protocol
+
+The test machine was a 36 GiB Mac Studio with an M4 Max and an external OWC Envoy Ultra. It ran macOS 27.0.1, MLX 0.32.5, and MLX-LM 0.32.2. All 21 source shards reported the same revision. Together they held 106,275,548,677 bytes. [Hardware and source hashes](../benchmarks/results/environment.json) [Pinned Qwen3.8-Flash-Next checkpoint](https://huggingface.co/d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp/tree/0b047d1542f6778de69baa70c9663c9c99838832)
+
+## Generation
+
+Each command started a fresh process, used the same 29-token coding prompt, and generated 48 tokens with greedy decoding. The expert budget was 8 GiB. Thinking and drafting were off. The process used the original checkpoint for prompt processing.
+
+The comparison covered all six orders of stock, compact, and full. Each layout ran six times. The table reports the median for each layout. The operating system managed its file cache throughout. These runs measure short, repeated requests on this machine. A separate pilot used eight runs and produced the same output in every run. [Three-layout measurements](../benchmarks/results/decode-layouts.json) · [Pilot measurements](../benchmarks/results/decode-pilot.json)
+
+| Layout | Added GiB | Tokens/s | Read calls | Requested GB | Process disk GB during decode | Whole command | Peak MLX GB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0.00 | 8.63 | 49,887 | 15.45 | 15.16 | 10.04 s | 12.73 |
+| Compact | 7.03 | 9.83 | 22,255 | 15.50 | 14.65 | 9.46 s | 12.73 |
+| Full | 63.28 | 9.78 | 5,619 | 15.52 | 15.55 | 9.42 s | 12.73 |
+
+Each group of three included all layouts. Compact beat stock in 6 of six groups. Full beat stock in 6 of six groups. The compact pack used one ninth of the full pack’s extra disk space. Their throughput ranges overlapped across the six groups.
+
+Read calls count the reader’s requests to the operating system during decode. Requested bytes include any gaps within a combined read. The macOS process counter measures disk traffic attributed to the process. It can include files outside the checkpoint. Peak MLX allocations exclude other process memory. The generation timer includes the first token in its numerator although prompt processing already selected it.
+
+## Served coding requests
+
+Each server loaded the same model with a 24 GiB MLX limit and its native draft head. Each request used greedy decoding and disabled thinking. The two coding prompts had 1,921 and 2,002 tokens. Each response had 128 generated tokens and zero cached prompt tokens.
+
+| Prompt | Run order | Stock response time | Full response time | Stock decode | Full decode |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1,921 tokens | Stock first | 26.96 s | 22.65 s | 10.7 tok/s | 12.3 tok/s |
+| 1,921 tokens | Full first | 24.01 s | 22.85 s | 11.0 tok/s | 12.5 tok/s |
+| 2,002 tokens | Stock first | 21.00 s | 19.39 s | 13.1 tok/s | 15.2 tok/s |
+| 2,002 tokens | Full first | 21.21 s | 19.45 s | 13.3 tok/s | 15.3 tok/s |
+
+All four full-pack responses finished sooner and matched the stock response text. Time to first visible text varied with run order. In the reversed 1,921-token case it was 12.41 seconds for stock and 12.60 for full. The tables report observed runs. [Stock-first results](../benchmarks/results/chat-stock-first.json) · [Full-first results](../benchmarks/results/chat-packed-first.json)
+
+The compact pack also returned both stock answers byte for byte. The requests took 22.38 and 19.16 seconds. Each compact observation comes from one run per prompt. [Compact results](../benchmarks/results/chat-compact.json)
+
+## Repeat the comparisons
+
+Create both packs from the same local checkpoint. Choose new directories with enough free space. The shell variables below stand for your local paths.
+
+```sh
+streamlx pack "$model" --layout compact --output "$compact"
+streamlx pack "$model" --layout full --output "$full"
+python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --out bench-runs/layouts
+```
+
+For the served comparison, check out upstream commit `4d5b997a1a45057ee24b725ef5474c2329779575`. Pass that checkout to the runner.
+
+```sh
+python benchmarks/compare_chat.py "$model" "$full" --stock-source "$upstream" --out bench-runs/stock-first
+python benchmarks/compare_chat.py "$model" "$full" --stock-source "$upstream" --order packed-first --out bench-runs/full-first
+```
+
+The full pack took 41.39 seconds to build. The compact pack took 4.91 seconds. Both payloads passed a separate SHA-256 readback. Independent source checks compared bytes from the first, middle, and last experts in all 48 layers. [Full-pack checks](../benchmarks/results/full-pack-verification.json) · [Compact-pack checks](../benchmarks/results/compact-pack-verification.json)
+
+## oMLX on the same Mac
+
+The compact fork and oMLX 0.8.5rc2 each served the same request four times. They used the same Qwen shards and external SSD. Each held 64 of 512 experts in each of the 48 layers, or 8,493,465,600 expert bytes. Both used MLX 0.32.5 with their own MLX-LM versions. [Official oMLX release](https://github.com/jundot/omlx/releases/tag/v0.8.5rc2)
+
+| Median across four fresh servers | Compact | oMLX |
+| --- | ---: | ---: |
+| Request to last event | 7.81 s | 8.57 s |
+| Request to first visible text | 3.10 s | 3.77 s |
+| Server-reported decode | 10.27 tok/s | 9.68 tok/s |
+
+The shared HTTP client started its clock after each server loaded the model. Every request had 29 input tokens, 48 output tokens, and zero cached tokens. Both servers used greedy decoding with thinking and drafting off. The run order was oMLX, oMLX, compact, compact, compact, oMLX, compact, oMLX.
+
+Compact finished the request 8.8% sooner by median. The outputs matched within each engine and differed between engines. The model can select different experts when it generates different text. Server decode clocks also use engine-specific timing. The wall-clock row measures the user-visible result for this prompt. [Per-run times, configuration, text and hashes](../benchmarks/results/omlx-http.json)
+
+To repeat one pair, start from this checkout. Set `omlx_cli` to the executable from the official release. Use a new output directory for each run.
+
+```sh
+python benchmarks/http/benchmark_omlx.py --cli "$omlx_cli" --model "$model" --label omlx-1 --out bench-runs/http-omlx-1
+python benchmarks/http/benchmark_release.py --source . --model "$model" --pack "$compact" --label compact-1 --out bench-runs/http-compact-1
+```
+
+## Verification
+
+The release source passed 94 of 110 tests on the M4 Max GPU. The suite skipped 16 tests for Inkling variants unavailable in the installed MLX-LM build. All 17 pack-specific tests passed. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.

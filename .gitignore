@@ -5,3 +5,8 @@ __pycache__/
 dist/
 build/
 .DS_Store
+
+# Local checkpoints, packed expert data and benchmark runs
+*.safetensors
+experts.bin
+/bench-runs/

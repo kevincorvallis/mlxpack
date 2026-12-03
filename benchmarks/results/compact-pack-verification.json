@@ -1,0 +1,13 @@
+{
+  "layout": "compact",
+  "full_payload_sha256_verified": "c308df5fe777e3e76e062aed9c3d6d274d922386726d24986323b9afcbf92151",
+  "sampled_shard_fallback_rows": 432,
+  "sampled_source_rows_equal": 864,
+  "sampled_source_bytes": 44236800,
+  "layers": 48,
+  "experts_sampled_per_layer": [
+    "first",
+    "middle",
+    "last"
+  ]
+}

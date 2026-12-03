@@ -1,0 +1,12 @@
+# Related work
+
+Several projects stream MoE experts from SSD on Apple Silicon. Storing one expert’s projections together has prior art in llama.cpp. This fork adds that layout to Streamlx and measures it against upstream on the same Mac, checkpoint, and prompts. [Generation results](../benchmarks/results/decode-pilot.json) · [Chat results](../benchmarks/results/chat-stock-first.json)
+
+| Project | What it does | Test conditions |
+| --- | --- | --- |
+| Streamlx | Streams routed experts from MLX safetensors and can overlap reads with compute. This fork uses upstream commit `4d5b997` as its baseline. | Upstream reports 5.5–7.1 decode tokens/s for Qwen3.8-Flash-Next oQ4e on a 32 GB M4 MacBook Air with a USB4 SSD. [Upstream benchmark](https://github.com/srcterm/streamlx/blob/4d5b997a1a45057ee24b725ef5474c2329779575/README.md#serving-numbers) |
+| llama.cpp-per-layer-experts | Packs each expert’s gate, up, and down weights together in a GGUF sidecar. Its Metal backend can read several consecutive experts at once. | The author used Qwen3.8-Flash-Next-**Coder** cut240, IQ1_M, on a 48 GB M4 Pro. The builder takes GGUF input. [Sidecar design and benchmark](https://github.com/alexschiltmans/llama.cpp-per-layer-experts/blob/a66501a998a307b432eb69080f7efee427a1da04/docs/moe-ssd-streaming.md) |
+| streamoe | Converts MLX shards into its own expert layout and runs a Rust engine under a memory cap. It also supports packed 3-bit experts. | The author reports 1.41 decode tokens/s with 4-bit experts at a 6 GiB cap on an 18 GB M3 Pro. The conversion uses the mlx-community 4-bit checkpoint. [Qwen setup and measurements](https://github.com/transybao1393/streamoe/blob/c9c3489a2c5d4ec46d84aaeeeb3bf7b5c273500c/README.md#running-qwen38-flash-next-in-6-gib) |
+| oMLX | Its experimental loader streams stacked `qwen4_exp` experts from MLX shards. It lets the operator set the fraction of experts held in memory. | An upstream comparison used Qwen3.8-Flash-Next-oQ4e-mtp on a 32 GB M4 Air, with drafting off. This fork also measured the official oMLX release on the same M4 Max. [Same-host comparison](benchmarks.md#omlx-on-the-same-mac) [Loader and settings](https://github.com/jundot/omlx/blob/79db86fdf116786db739fe6024d8c823edab4122/docs/experimental/MoE_Expert_Offload.md#qwen38-flash-next) · [Same-model report](https://github.com/jundot/omlx/issues/3686) |
+
+Stock Streamlx, this fork, and oMLX ran on the benchmark Mac. The other projects used different drives, memory budgets, checkpoints, or prompts.

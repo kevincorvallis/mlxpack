@@ -696,7 +696,7 @@ class StreamingSwitchGLU(nn.Module):
         if self._early is not None:
             self._take_early(set())   # the previous layer read for a sweep
         if not decode:
-            self.pool.ensure(uniq)
+            self.pool.ensure(uniq, prefer_pack=False)
             return self._pooled(x, idx, self._remap(idx), w)
         routed = None
         if lg is not None:

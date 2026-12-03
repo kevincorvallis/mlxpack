@@ -2,6 +2,7 @@
 
     streamlx serve <model dir> [options]       an OpenAI-compatible server
     streamlx generate <model dir> [options]    one prompt, with its figures
+    streamlx pack <model dir> --output DIR    pack expert rows on disk
     streamlx validate <model dir> [options]    streaming against the model
                                                in RAM, token for token
 
@@ -15,7 +16,7 @@ import importlib
 import sys
 
 COMMANDS = {"serve": "streamlx.serve", "generate": "streamlx.generate",
-            "validate": "streamlx.validate"}
+            "validate": "streamlx.validate", "pack": "streamlx.expert_pack"}
 
 
 def main() -> None:

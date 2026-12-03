@@ -1,7 +1,8 @@
 [project]
-name = "streamlx"
-version = "0.2.0"
-description = "A lightweight SSD-streaming engine for MoE models on Apple Silicon: serve models larger than RAM"
+name = "streamlx-pack"
+version = "0.1.0"
+description = "Expert-major SSD reads for Streamlx on Apple Silicon"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["mlx-lm>=0.32.1", "mlx-vlm>=0.7.12,<0.8", "numpy"]
 

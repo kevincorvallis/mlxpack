@@ -1,0 +1,29 @@
+{
+  "upstream_commit": "4d5b997a1a45057ee24b725ef5474c2329779575",
+  "upstream_url": "https://github.com/srcterm/streamlx",
+  "model": "d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp",
+  "model_revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+  "checkpoint_bytes": 106275548677,
+  "source_shards": 21,
+  "hardware": {
+    "chip": "Apple M4 Max",
+    "physical_ram_gib": 36,
+    "macos": "27.0.1"
+  },
+  "storage": {
+    "name": "OWC Envoy Ultra",
+    "location": "External",
+    "protocol": "PCI-Express",
+    "filesystem": "apfs"
+  },
+  "three_layout_source_sha256": {
+    "streamlx/expert_pack.py": "b63f7be0d3ea764b7ee721fa06ad4ba9f906eff9fcd519dbb52102e0ac068abf",
+    "streamlx/reader.py": "6ec32374e048ecfa50ac67d0a38c1f21f14d29c5e5d3a5693e8e2128b086ddf2",
+    "streamlx/generate.py": "98ad339d28425fe8ab022aad484dc8c5f3c5de0ffc63f8738d39a695e7d00726",
+    "streamlx/pool.py": "34da335a0d85d89faa4c439151c981624055b24cd46e0a0d39faaeeee5602447",
+    "streamlx/integrate.py": "6b82289ae9b7aff75bee4654c80a0b6e664c192564d17e3c1e25a03335ab8f18",
+    "benchmarks/compare_pack.py": "a1219c250c7b4a9c34b27def9b03a514a6687d7994afe8cdf8c7a19f5eb84c9c"
+  },
+  "full_build_seconds": 41.39,
+  "compact_build_seconds": 4.91
+}

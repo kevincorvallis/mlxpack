@@ -458,7 +458,8 @@ class StreamingSwitchMLP:
             self.evictions += 1
         return n
 
-    def ensure(self, ids: list[int], wait=None, routed=None) -> list[int]:
+    def ensure(self, ids: list[int], wait=None, routed=None, *,
+               prefer_pack: bool = True) -> list[int]:
         """Return slot ids for `ids` (touch order = given order).
 
         Misses are slot-assigned in order but FETCHED as one threaded
@@ -493,7 +494,8 @@ class StreamingSwitchMLP:
         if missing:
             t0 = time.perf_counter()
             try:
-                self.reader.read_into(self.slot_requests(missing), wait=wait)
+                reqs = self.slot_requests(missing, prefer_pack=prefer_pack)
+                self.reader.read_into(reqs, wait=wait)
             except BaseException:
                 self.forget(missing)       # no read is still writing them
                 raise
@@ -511,8 +513,8 @@ class StreamingSwitchMLP:
                 self.slot_table[e] = self.SENTINEL
                 self.free.append(slot)
 
-    def _fill_requests(self, pairs: list[tuple[int, int]],
-                       target: dict) -> list:
+    def _fill_requests(self, pairs: list[tuple[int, int]], target: dict,
+                       prefer_pack: bool = False) -> list:
         """reader.read_into's requests writing each (expert, row) into
         `target`; 1D per-expert vectors (nvfp4's global_scale) copy from RAM.
         Contiguous runs in both checkpoint and target merge into one view
@@ -532,6 +534,7 @@ class StreamingSwitchMLP:
         runs.append((e0, r0, cnt))
 
         max_span = self.reader.max_span
+        packed = prefer_pack and self.reader.expert_pack is not None
         reqs = []
         for proj in self.projs:
             for part in self.parts:
@@ -546,6 +549,10 @@ class StreamingSwitchMLP:
                     continue
                 step = max(1, max_span // n)
                 for e, r, c in runs:
+                    if packed and c == 1:
+                        path, off, nb = self.reader.expert_row(loc, e)
+                        reqs.append((path, off, nb, mem[r * n:(r + 1) * n]))
+                        continue
                     while c > 0:
                         k = min(c, step)
                         path, off, _ = loc.expert_range(e)
@@ -559,12 +566,12 @@ class StreamingSwitchMLP:
                         c -= k
         return reqs
 
-    def slot_requests(self, ids: list[int]) -> list:
+    def slot_requests(self, ids: list[int], *, prefer_pack: bool = True) -> list:
         """reader.read_into's requests for experts that have their slots:
         each of their ranges, into its slot's memory. A part with one value
         an expert (nvfp4's global_scale) is copied from RAM here."""
         return self._fill_requests([(e, self.id2slot[e]) for e in ids],
-                                   self.pool)
+                                   self.pool, prefer_pack)
 
     def alloc_slab(self, n: int) -> dict:
         """An evaluated [n, ...] contiguous slab matching the pool's tensors,
@@ -647,7 +654,7 @@ class StreamingSwitchMLP:
             self._take_slot_for(e)
         t0 = time.perf_counter()
         try:
-            self.reader.read_into(self.slot_requests(missing))
+            self.reader.read_into(self.slot_requests(missing, prefer_pack=False))
         except BaseException:
             self.forget(missing)       # no read is still writing them
             raise
