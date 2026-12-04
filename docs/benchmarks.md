@@ -49,6 +49,23 @@ On the 154-token Qwen3.8 answer (the prompt reached EOS at 154 tokens), compact 
 
 The second test used the 319.18 GiB `DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp` checkpoint (53 shards: 9.91 GiB trunk, 114.75 GiB SSD Engram, 187.03 GiB SSD experts). Each scale or bias row is 360 KiB, 7.2 times larger than Qwen's 50 KiB. Building the 31.64 GiB version 3 compact pack took 21.00 seconds (versus 185.62 GiB for a full pack). Compact beat stock on every run on both decode speed (2.14–2.19 vs 1.73–2.05 tok/s) and read wait (7.79–7.83 vs 8.16–9.27 seconds). Peak MLX memory stayed flat at 16.07 GB across all four runs. [DeepSeek-V4.1 cold measurements](../benchmarks/results/decode-deepseek-cold.json)
 
+### Unified RAM vs. Internal Apple SSD vs. Thunderbolt 5 SSD
+
+A controlled 3-tier test ran `mlx-community/Qwen3-30B-A3B-4bit` (16.01 GiB, 48 layers, 128 experts, 4-bit affine) across unified RAM, the internal SSD (`AP0512Z`), and Thunderbolt 5. Every SSD run used `--budget-gib 2` (~13% of experts resident) and evicted shards and packs before starting (`0.00 GB` via `mincore`). Drives ran interleaved across 12 cold runs. The 1.69 GiB version 3 compact pack built in 1.37 seconds on Thunderbolt 5 and opened after `shutil.copytree` onto the internal SSD volume. All runs across all three tiers produced identical 128-token outputs. [Three-tier measurements](../benchmarks/results/tier-compare-qwen30b-cold.json)
+
+![Unified RAM vs Internal Apple SSD vs Thunderbolt 5 SSD on one M4 Max](storage-tiers-benchmark.png)
+
+| Tier & layout (128 tokens) | Peak MLX | Decode speed | Cold read wait | Effective SSD rate | Read calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unified RAM (`streamlx all_held`, warm) | 17.2 GB | 108.1 tok/s | 0.00 s | — | 0 |
+| Unified RAM (stock `mlx-lm`, warm) | 17.3 GB | 104.1 tok/s | 0.00 s | — | 0 |
+| External TB5 SSD · compact v3 | 3.36 GB | 6.10 tok/s | 10.06 s | 5.60 GB/s | 82,752 |
+| External TB5 SSD · stock | 3.36 GB | 5.38 tok/s | 12.83 s | 4.38 GB/s | 185,185 |
+| Internal Apple SSD (500 GB) · compact v3 | 3.36 GB | 5.08 tok/s | 13.78 s | 4.07 GB/s | 82,390 |
+| Internal Apple SSD (500 GB) · stock | 3.36 GB | 4.52 tok/s | 17.14 s | 3.21 GB/s | 181,363 |
+
+A 6-thread cold `F_NOCACHE` `preadv` sweep (50 KiB to 4 MiB, 4 KiB-aligned random offsets) confirmed why Thunderbolt 5 beat the internal SSD. At 50 KiB, the internal SSD dropped to 1.18 GB/s and Thunderbolt 5 dropped to 1.59 GB/s (+35%). At 300 KiB, they jumped to 5.37 and 5.83 GB/s. Both plateaued near 6.3 GB/s from 1 to 4 MiB. [Block-size sweep measurements](../benchmarks/results/ssd-block-sweep.json)
+
 ## Served coding requests
 
 Each server loaded the same model with a 24 GiB MLX limit and its native draft head. Each request used greedy decoding and disabled thinking. The two coding prompts had 1,921 and 2,002 tokens. Each response had 128 generated tokens and zero cached prompt tokens.
