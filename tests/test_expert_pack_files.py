@@ -374,6 +374,12 @@ class PackedCheckpoint(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"experts\.bin.*\(content\)"):
             ExpertPack.open(self.index, self.dest)
 
+    def test_fingerprint_rejects_short_reads(self):
+        shard = self.model / "model-0.safetensors"
+        with patch("os.pread", return_value=b""):
+            with self.assertRaisesRegex(OSError, "Short read"):
+                expert_pack._fingerprint(shard)
+
     def test_large_shard_sample_includes_its_first_and_last_block(self):
         model = self.root / "large"
         model.mkdir()

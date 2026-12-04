@@ -112,7 +112,7 @@ def main():
     parser.add_argument("--prompt", default="Write a Python function that returns the "
                         "first duplicate in a list. Include one test.")
     parser.add_argument("--evict-file-cache", action="store_true",
-                        help="before each run, drop the shards and the run's pack from "
+                        help="before each run, drop the shards and all packs from "
                              "the macOS file cache")
     args = parser.parse_args()
     if min(args.tokens, args.blocks, args.budget_gib) <= 0:
@@ -135,6 +135,7 @@ def main():
             parser.error(f"the {mode} directory does not contain a {mode} pack")
         sizes[mode] = meta["payload_bytes"]
     shards = sorted(model.glob("model*.safetensors"))
+    all_packs = [p / "experts.bin" for p in arms.values() if p is not None]
     out.mkdir(parents=True, exist_ok=False)
     source = Path(__file__).resolve().parents[1]
     command = [sys.executable, "-B", "-u", "-m", "streamlx", "generate", str(model),
@@ -160,10 +161,13 @@ def main():
             print(f"Run {run}: {arm}", flush=True)
             payload = [arm_pack / "experts.bin"] if arm_pack else []
             if args.evict_file_cache:
-                for path in (*shards, *payload):
-                    evict_file_cache(path)
-            cached = {"shard_cache_bytes": sum(map(file_cache_bytes, shards)),
-                      "pack_cache_bytes": sum(map(file_cache_bytes, payload))}
+                shard_cached = sum(evict_file_cache(path) for path in shards)
+                pack_left = {path: evict_file_cache(path) for path in all_packs}
+                cached = {"shard_cache_bytes": shard_cached,
+                          "pack_cache_bytes": sum(pack_left[path] for path in payload)}
+            else:
+                cached = {"shard_cache_bytes": sum(map(file_cache_bytes, shards)),
+                          "pack_cache_bytes": sum(map(file_cache_bytes, payload))}
             swap_before = swap_used_mib()
             start = time.perf_counter()
             with prefix.with_suffix(".log").open("x") as log:
@@ -204,7 +208,7 @@ def main():
                         for k in ("tokens_per_second", "decode_reads", "decode_bytes",
                                   "wall_seconds", "peak_mlx_bytes",
                                   "load_and_prefill_seconds", "decode_seconds",
-                                  "decode_fetch_seconds", "decode_misses",
+                                  "decode_fetch_seconds", "decode_hits", "decode_misses",
                                   "shard_cache_bytes", "pack_cache_bytes",
                                   "darwin_decode_disk_read_bytes", "darwin_process_disk_read_bytes")
                         if all(r[k] is not None for r in group)}
@@ -212,7 +216,7 @@ def main():
     summary = dict(model=str(model), pack=str(pack), command=command,
                    arms={arm: str(path) if path else None for arm, path in arms.items()},
                    extra_payload_bytes=sizes,
-                   file_cache=("shards and pack evicted before each run (msync MS_INVALIDATE)"
+                   file_cache=("shards and packs evicted before each run (msync MS_INVALIDATE)"
                                if args.evict_file_cache else
                                "OS-managed across fresh processes; no eviction or volume remount"),
                    disk_accounting="macOS proc_pid_rusage v2 process I/O; independent of Streamlx read counts",
@@ -224,7 +228,9 @@ def main():
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     for arm, values in medians.items():
         print(f"{arm}: median {values['tokens_per_second']:.2f} tok/s, "
-              f"{values['decode_reads']:,.0f} reads, {values['wall_seconds']:.2f}s wall")
+              f"{values['decode_reads']:,.0f} reads, "
+              f"{values['decode_fetch_seconds']:.2f}s read wait, "
+              f"{values['wall_seconds']:.2f}s wall")
     print(f"All token IDs and output text match: {matched}")
     return 0 if matched else 1
 

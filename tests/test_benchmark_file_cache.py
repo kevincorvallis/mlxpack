@@ -129,9 +129,57 @@ class LayoutRunner(unittest.TestCase):
                 self.assertEqual((run["shard_cache_bytes"], run["pack_cache_bytes"]), (0, 0))
         self.assertIn("evicted", summary["file_cache"])
 
+    def test_eviction_drops_every_arms_pack_before_stock_runs(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name).resolve()
+        model, full, compact, out = root / "model", root / "full", root / "compact", root / "out"
+        for d in (model, full, compact):
+            d.mkdir()
+        shard = model / "model.safetensors"
+        full_bin, compact_bin = full / "experts.bin", compact / "experts.bin"
+        for path in (shard, full_bin, compact_bin):
+            new_file(path, self.SIZE)
+            path.read_bytes()
+        (full / "manifest.json").write_text(json.dumps({"layout": "full", "payload_bytes": self.SIZE}))
+        (compact / "manifest.json").write_text(json.dumps({"layout": "compact", "payload_bytes": self.SIZE}))
+        seen_during_stock = []
+        real_run = subprocess.run
+
+        def generate(command, **options):
+            if "generate" not in command:
+                return real_run(command, **options)
+            directory = options["env"].get("STREAMLX_EXPERT_PACK")
+            if directory is None:
+                seen_during_stock.append((
+                    compare_pack.file_cache_bytes(full_bin),
+                    compare_pack.file_cache_bytes(compact_bin),
+                ))
+            else:
+                (Path(directory) / "experts.bin").read_bytes()
+            report = {"expert_pack": directory and str(Path(directory) / "experts.bin"),
+                      "prompt_tokens": 3, "completion_tokens": 2, "token_ids": [1, 2],
+                      "text": "ok", "tokens_per_second": 4.0, "decode_reads": 5,
+                      "decode_bytes": 6, "peak_mlx_bytes": 7, "load_and_prefill_seconds": 0.5,
+                      "decode_seconds": 0.5, "decode_fetch_seconds": 0.25,
+                      "decode_hits": 8, "decode_misses": 9,
+                      "darwin_decode_disk_read_bytes": 6, "darwin_process_disk_read_bytes": 6}
+            Path(command[command.index("--report-json") + 1]).write_text(json.dumps(report))
+            return subprocess.CompletedProcess(command, 0)
+
+        argv = ["compare_pack.py", str(model), str(full), "--compact", str(compact),
+                "--out", str(out), "--evict-file-cache"]
+        with mock.patch("sys.argv", argv), redirect_stdout(io.StringIO()), \
+                mock.patch.object(compare_pack.subprocess, "run", side_effect=generate), \
+                mock.patch.object(compare_pack, "version", return_value="test"):
+            self.assertEqual(compare_pack.main(), 0)
+        self.assertEqual(len(seen_during_stock), 6)
+        self.assertTrue(all(pair == (0, 0) for pair in seen_during_stock))
+
     def test_read_wait_and_miss_counts_reach_the_summary(self):
         summary = self.run_benchmark()
         self.assertEqual(summary["runs"][0]["decode_misses"], 9)
+        self.assertEqual(summary["medians"]["stock"]["decode_hits"], 8)
         self.assertEqual(summary["medians"]["stock"]["decode_fetch_seconds"], 0.25)
 
 

@@ -100,7 +100,11 @@ def _fingerprint(path):
         offsets = (range(0, size, _SAMPLE) if size <= _SAMPLE * _SAMPLES else
                    [(size - _SAMPLE) * i // (_SAMPLES - 1) for i in range(_SAMPLES)])
         for offset in offsets:
-            digest.update(os.pread(source.fileno(), _SAMPLE, offset))
+            need = min(_SAMPLE, size - offset)
+            block = os.pread(source.fileno(), need, offset)
+            if len(block) != need:
+                raise OSError(f"Short read from {path} at {offset}")
+            digest.update(block)
     return {"size": size, "mtime_ns": info.st_mtime_ns, "sample_sha256": digest.hexdigest()}
 
 
