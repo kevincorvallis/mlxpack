@@ -175,7 +175,7 @@ class StreamingSwitchGLU(nn.Module):
         p = self.pool
         if not p.holds_all():
             return None
-        key = p.slot_table.tobytes()
+        key = p._slot_ver
         if key != self._slots_key:
             self._slots_mx, self._slots_key = mx.array(p.slot_table), key
         return self._slots_mx
@@ -275,8 +275,13 @@ class StreamingSwitchGLU(nn.Module):
                                 weights=_pick(w, miss_pos))
 
         y = mx.concatenate([y_hit, y_miss], axis=-2)
-        inv = np.argsort(np.array(hit_pos + miss_pos, dtype=np.uint32))
-        return mx.take(y, mx.array(inv.astype(np.uint32)), axis=-2)
+        if hit_pos[-1] > miss_pos[0]:
+            order = hit_pos + miss_pos
+            inv = [0] * len(order)
+            for dst, src in enumerate(order):
+                inv[src] = dst
+            y = mx.take(y, mx.array(inv, dtype=mx.uint32), axis=-2)
+        return y
 
     def _stream_forward(self, x: mx.array, idx: np.ndarray,
                         rows: dict, w=None) -> mx.array:
@@ -315,10 +320,12 @@ class StreamingSwitchGLU(nn.Module):
                                            escales=self._esc([[[e]]]),
                                            weights=_pick(w, [i])))
         y = outs[0] if len(outs) == 1 else mx.concatenate(outs, axis=-2)
-        order = res + own
-        if order != sorted(order):
-            inv = np.argsort(np.array(order, dtype=np.uint32))
-            y = mx.take(y, mx.array(inv.astype(np.uint32)), axis=-2)
+        if res and own and res[-1] > own[0]:
+            order = res + own
+            inv = [0] * len(order)
+            for dst, src in enumerate(order):
+                inv[src] = dst
+            y = mx.take(y, mx.array(inv, dtype=mx.uint32), axis=-2)
         if KEEPALIVE:
             mx.async_eval(y)         # as the decode path: GPU starts now
         return y
@@ -799,9 +806,19 @@ def _tap_router(mlp, sw, pool) -> None:
     cls = getattr(type(gate), "_streamlx_base", type(gate))
     if "Linear" in cls.__name__:
         pool.router = lambda x: cls.__call__(gate, x)    # (not reported)
+        pool._tap_y = True
     elif gate.weight.dtype in (mx.float32, mx.float16, mx.bfloat16):
-        pool.router = lambda x: (x.astype(mx.float32)
-                                 @ gate.weight.astype(mx.float32).T)
+        # Cache gate.weight.T in native dtype (invalidated if weight changes),
+        # avoiding a per-token FP32 cast and transpose of [E, D].
+        cached = [None, None]
+
+        def _gate_logits(x, _g=gate, _c=cached):
+            w = _g.weight
+            if _c[0] is not w:
+                _c[0], _c[1] = w, w.T
+            return x.astype(w.dtype) @ _c[1]
+
+        pool.router = _gate_logits
     else:
         return
     gate._streamlx_pool = weakref.ref(pool)
@@ -809,10 +826,11 @@ def _tap_router(mlp, sw, pool) -> None:
         sub = _TAPPED.get(cls)
         if sub is None:
             def __call__(self, x, *args, **kwargs):
+                y = cls.__call__(self, x, *args, **kwargs)
                 to = self._streamlx_pool()
                 if to is not None:
-                    to.saw(x)
-                return cls.__call__(self, x, *args, **kwargs)
+                    to.saw(x, y)
+                return y
 
             sub = _TAPPED[cls] = type(cls.__name__, (cls,), {
                 "__call__": __call__, "_streamlx_base": cls,
@@ -858,6 +876,30 @@ def _wrap(layer, mlp, pool) -> None:
     setattr(mlp, name, StreamingSwitchGLU(pool))
 
 
+def _wrap_moe_layers(model, model_dir: str, slots_for, *,
+                     index: SafetensorsIndex, reader: ExpertReader,
+                     min_slots: int | None = None,
+                     require: bool = True) -> dict[int, StreamingSwitchMLP]:
+    """Wrap every MoE layer in `model` with a StreamingSwitchMLP, link
+    next-layer prefill read-ahead, and record looped layer visits."""
+    pools: dict[int, StreamingSwitchMLP] = {}
+    for i, layer in enumerate(model.layers):
+        mlp = _moe_block(layer)
+        if mlp is None:
+            continue
+        pool = StreamingSwitchMLP(model_dir, i, slots_for(i), index=index,
+                                  reader=reader)
+        _wrap(layer, mlp, pool)
+        if min_slots is not None:
+            pool.min_slots = min(min_slots, pool.n_experts)
+        pools[i] = pool
+    if require and not pools:
+        raise RuntimeError("no MoE layers found to wrap")
+    _link_next_layers(model, pools)
+    _set_visits(model, pools)
+    return pools
+
+
 def install_streaming(model, model_dir: str, n_slots: int):
     """Swap every MoE layer's switch_mlp for a streaming wrapper.
 
@@ -865,19 +907,8 @@ def install_streaming(model, model_dir: str, n_slots: int):
     """
     index = SafetensorsIndex(model_dir)
     reader = ExpertReader(index)
-    pools: dict[int, StreamingSwitchMLP] = {}
-    for i, layer in enumerate(model.layers):
-        mlp = _moe_block(layer)
-        if mlp is None:
-            continue
-        pool = StreamingSwitchMLP(model_dir, i, n_slots, index=index,
-                                  reader=reader)
-        _wrap(layer, mlp, pool)
-        pools[i] = pool
-    if not pools:
-        raise RuntimeError("no MoE layers found to wrap")
-    _link_next_layers(model, pools)
-    _set_visits(model, pools)
+    pools = _wrap_moe_layers(model, model_dir, lambda _i: n_slots,
+                             index=index, reader=reader)
     _fuse_visits(model)
     return pools, reader
 
@@ -941,13 +972,12 @@ def _vlm_export_shim(model_dir: str) -> dict | None:
     that strips the prefix from the weights unless the mlx-lm class wraps a
     language_model itself (the qwen3_5 family), which takes them as they
     are. None/no-op for native exports."""
-    import json
-    from pathlib import Path
+    from .stindex import read_config, read_weight_map
 
-    idx = Path(model_dir) / "model.safetensors.index.json"
-    if not idx.exists():
+    try:
+        wm = read_weight_map(model_dir)
+    except FileNotFoundError:     # a single-file checkpoint
         return None
-    wm = json.loads(idx.read_text())["weight_map"]
     if not wm or not all(k.startswith("language_model.") for k in wm):
         return None
 
@@ -959,7 +989,7 @@ def _vlm_export_shim(model_dir: str) -> dict | None:
         return k.removeprefix("language_model.").replace(
             ".mlp.gate.proj.", ".mlp.gate.")
 
-    cfg = json.loads((Path(model_dir) / "config.json").read_text())
+    cfg = read_config(model_dir)
     model_cls, _ = _u._get_classes(config=cfg)
     if not getattr(model_cls, "_streamlx_vlm_sanitize", False):
         prev = getattr(model_cls, "sanitize", None)
@@ -984,11 +1014,10 @@ def _vlm_export_shim(model_dir: str) -> dict | None:
 
 def _routed_topk(model_dir: str, default: int = 8) -> int:
     """The checkpoint's num_experts_per_tok (top level or text_config)."""
-    import json
-    from pathlib import Path
+    from .stindex import read_config
 
     try:
-        cfg = json.loads((Path(model_dir) / "config.json").read_text())
+        cfg = read_config(model_dir)
     except (OSError, ValueError):
         return default
     for c in (cfg, cfg.get("text_config") or {}):
@@ -1004,11 +1033,10 @@ def _checkpoint_loader(model_dir: str):
     Also for an oQ export of Inkling 2, which mlx-lm runs under its own layout.
     Raises ImportError, naming what to install, when the model's code is not
     installed."""
-    import json
-    from pathlib import Path
+    from .stindex import read_config
 
     try:
-        cfg = json.loads((Path(model_dir) / "config.json").read_text())
+        cfg = read_config(model_dir)
     except (OSError, ValueError):
         return None
     if (cfg.get("model_type") == "deepseek_v41"
@@ -1058,6 +1086,17 @@ def _has_loop() -> bool:
     return "loop_config" in getattr(TextArgs, "__dataclass_fields__", {})
 
 
+def _close_all(*objs) -> None:
+    """Call idempotent .close() on each object, ignoring missing methods."""
+    for obj in objs:
+        fn = getattr(obj, "close", None)
+        if callable(fn):
+            try:
+                fn()
+            except Exception:  # noqa: BLE001 — never mask an earlier load error
+                pass
+
+
 def load_streaming_model(model_dir: str, budget_bytes: int,
                          k: int | None = None,
                          trust_remote_code: bool = False,
@@ -1098,34 +1137,36 @@ def load_streaming_model(model_dir: str, budget_bytes: int,
         model, tokenizer = _load(model_dir, lazy=True,
                                  tokenizer_config=tok_cfg,
                                  model_config=cfg_overlay or None)
-    index = SafetensorsIndex(model_dir)
-    reader = ExpertReader(index)
-    moe_layers = [i for i, l in enumerate(model.layers)
-                  if _moe_block(l) is not None]
-    bpe = {i: index.layer_expert_bytes(i) for i in moe_layers}
-    n_exp = {i: next(iter(index.switch_triples(i).values()))["weight"].shape[0]
-             for i in moe_layers}
-    first = split_slots(budget_bytes, {i: (bpe[i], n_exp[i], min(k, n_exp[i]))
-                                       for i in moe_layers})
-    pools: dict[int, StreamingSwitchMLP] = {}
-    for i in moe_layers:
-        slots = max(k, first[i])
-        pool = StreamingSwitchMLP(model_dir, i, slots, index=index,
-                                  reader=reader)
-        _wrap(model.layers[i], _moe_block(model.layers[i]), pool)
-        pool.min_slots = min(k, pool.n_experts)
-        pools[i] = pool
-    _link_next_layers(model, pools)
-    _set_visits(model, pools)
-    # the trunk: the experts' modules were replaced before any eval and
-    # never materialize
-    mx.eval(model.parameters())
-    # Pool slot buffers are plain-object attrs, invisible to parameters();
-    # eval them on the loader thread so multi-threaded hosts never touch
-    # lazy arrays stream-bound to a thread they don't run on.
-    mx.eval([t for p in pools.values()
-             for proj in p.pool.values() for t in proj.values()])
-    _fuse_visits(model)
+    reader = None
+    try:
+        index = SafetensorsIndex(model_dir)
+        reader = ExpertReader(index)
+        moe_layers = [i for i, l in enumerate(model.layers)
+                      if _moe_block(l) is not None]
+        bpe = {i: index.layer_expert_bytes(i) for i in moe_layers}
+        n_exp = {i: next(iter(index.switch_triples(i).values()))["weight"]
+                 .shape[0] for i in moe_layers}
+        first = split_slots(budget_bytes,
+                            {i: (bpe[i], n_exp[i], min(k, n_exp[i]))
+                             for i in moe_layers})
+        pools = _wrap_moe_layers(model, model_dir, lambda i: max(k, first[i]),
+                                 index=index, reader=reader, min_slots=k,
+                                 require=False)
+        # the trunk: the experts' modules were replaced before any eval and
+        # never materialize
+        mx.eval(model.parameters())
+        # Pool slot buffers are plain-object attrs, invisible to parameters();
+        # eval them on the loader thread so multi-threaded hosts never touch
+        # lazy arrays stream-bound to a thread they don't run on.
+        mx.eval([t for p in pools.values()
+                 for proj in p.pool.values() for t in proj.values()])
+        _fuse_visits(model)
+    except BaseException:
+        # close what the load opened (the reader's files and threads, a
+        # model's own readers such as Qwen3.8's PLE rows): a host that
+        # retries a failed load would open them again
+        _close_all(model, reader)
+        raise
     return model, tokenizer, pools, reader
 
 

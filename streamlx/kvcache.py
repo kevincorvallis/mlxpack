@@ -474,7 +474,26 @@ def settled_bytes(c) -> int:
     after a prompt chunk holds the chunk too until then: _window)."""
     if type(c).__name__ == "CacheList":
         return sum(settled_bytes(m) for m in c.caches)
-    return _window(c).nbytes
+    if (type(c).__name__ == "RotatingKVCache"
+            and getattr(c, "keys", None) is not None):
+        n, size = c.keys.shape[2], c.max_size
+        if n > size and c._idx == n:
+            return c.nbytes * size // n
+    return c.nbytes
+
+
+def _group_by_prefix(prefixes: set[str], keys) -> dict[str, list[str]]:
+    """Map each leaf cache prefix in `prefixes` to its keys in O(N_keys)."""
+    out: dict[str, list[str]] = {p: [] for p in prefixes}
+    for k in keys:
+        idx = k.find(".")
+        while idx != -1:
+            p = k[:idx + 1]
+            if p in out:
+                out[p].append(k)
+                break
+            idx = k.find(".", idx + 1)
+    return out
 
 
 def _layout(specs) -> list:
@@ -493,7 +512,8 @@ def _caches(specs, prefix: str = ""):
             yield f"{prefix}{i}.", s
 
 
-def _rebuild(prefix: str, spec: dict, old: dict, arrays: dict, n: int):
+def _rebuild(prefix: str, spec: dict, old: dict, arrays: dict,
+             by_prefix: dict[str, list[str]], n: int):
     """The cache stored under `prefix` from a restore's arrays ({name:
     array}): `spec` its spec in the newest segment, `old` in the last whole
     one (the same layout), n the tokens restored. (Not a closure of the
@@ -501,11 +521,10 @@ def _rebuild(prefix: str, spec: dict, old: dict, arrays: dict, n: int):
     arrays, a restored cache's rows, until the garbage collector ran.)"""
     cls = _cls(spec["cls"])
     if "members" in spec:     # a CacheList: its members, rebuilt
-        return cls(*(_rebuild(f"{prefix}{j}.", m, o, arrays, n)
+        return cls(*(_rebuild(f"{prefix}{j}.", m, o, arrays, by_prefix, n)
                      for j, (m, o) in enumerate(zip(spec["members"],
                                                     old["members"]))))
-    leaves = [(k[len(prefix):], a) for k, a in arrays.items()
-              if k.startswith(prefix)]
+    leaves = [(k[len(prefix):], arrays[k]) for k in by_prefix.get(prefix, ())]
     src = spec if spec["sliced"] else old
     leaves += list(src["scalars"].items())
     state = tree_unflatten(leaves)
@@ -536,23 +555,22 @@ def _cls(name: str):
     return obj
 
 
-def _host(a: mx.array) -> tuple[str, np.ndarray]:
-    """(safetensors dtype, host copy); made on the calling thread so the
-    writer thread never touches an mx array."""
+def _host_view(a: mx.array) -> tuple[str, mx.array]:
+    """(safetensors dtype, stored-dtype mx view ready for one batched eval)."""
     tag = _TAGS[a.dtype]
     if a.dtype == mx.bfloat16:
         a = a.view(mx.uint16)
-    return tag, np.array(a)
+    return tag, a
 
 
-def _store(c, prefix: str, start: int, end: int, host: dict) -> dict:
-    """A cache's part of the segment tokens[start:end]: its arrays into
-    `host` under `prefix` (dtype, host copy, the axis it is cut along or
-    None), and its spec. A CacheList's members are stored each their own
-    way, under prefix + their index."""
+def _store(c, prefix: str, start: int, end: int, pending: list) -> dict:
+    """A cache's part of the segment tokens[start:end]: appends lazy
+    (name, dtype, mx view, axis) entries to `pending` so `_save` evaluates
+    every layer's slices in one sync, and returns its spec. A CacheList's
+    members are stored each their own way, under prefix + their index."""
     cls = f"{type(c).__module__}.{type(c).__qualname__}"
     if type(c).__name__ == "CacheList":
-        members = [_store(m, f"{prefix}{j}.", start, end, host)
+        members = [_store(m, f"{prefix}{j}.", start, end, pending)
                    for j, m in enumerate(c.caches)]
         return {"cls": cls, "sliced": all(m["sliced"] for m in members),
                 "members": members}
@@ -566,9 +584,10 @@ def _store(c, prefix: str, start: int, end: int, host: dict) -> dict:
         if axis is None:
             continue
         if isinstance(v, mx.array):
-            host[f"{prefix}{path}"] = (*_host(
+            tag, arr = _host_view(
                 v if not sl else v[..., start:end, :] if axis == -2
-                else v[..., start:end]), axis if sl else None)
+                else v[..., start:end])
+            pending.append((f"{prefix}{path}", tag, arr, axis if sl else None))
         else:
             scalars[path] = v
     meta = getattr(c, "meta_state", "")
@@ -845,8 +864,29 @@ class PagedPromptCache:
         mx.eval([v for c in cache for _, v in tree_flatten(c.state)
                  if isinstance(v, mx.array)])
         host = {"tokens": ("I32", a[start:end].copy(), None)}
-        layers = [_store(c, f"{i}.", start, end, host)
-                  for i, c in enumerate(cache)]
+        layers, pending, pending_bytes = [], [], 0
+        batch_cap = 64 * 2**20
+
+        def flush():
+            nonlocal pending_bytes
+            if not pending:
+                return
+            mx.eval(*(arr for _, _, arr, _ in pending))
+            for j in range(len(pending)):
+                name, tag, arr, axis = pending[j]
+                pending[j] = None
+                host[name] = (tag, np.array(arr), axis)
+            pending.clear()
+            pending_bytes = 0
+
+        for i, c in enumerate(cache):
+            at = len(pending)
+            layers.append(_store(c, f"{i}.", start, end, pending))
+            for _, _, arr, _ in pending[at:]:
+                pending_bytes += arr.nbytes
+            if pending_bytes >= batch_cap:
+                flush()
+        flush()
         if self._sliced_only is None:
             self._sliced_only = all(x["sliced"] for x in layers)
         meta = {"format": FORMAT, "key": key, "prev": prev, "start": start,
@@ -889,8 +929,11 @@ class PagedPromptCache:
             if len(kinds) != 1:   # e.g. KV quantized from some point on
                 raise ValueError("segments of different cache layouts")
             stored = [self._arrays(h, m) for h, m, _ in files]
+            leaf_caches = list(_caches(metas[-1]["layers"]))
+            by_prefix = _group_by_prefix({p for p, _ in leaf_caches},
+                                         stored[-1])
             jobs = []            # (segment, name, axis, at row, rows)
-            for prefix, spec in _caches(metas[-1]["layers"]):
+            for prefix, spec in leaf_caches:
                 cls = _cls(spec["cls"])
                 axes = _LEAF_AXIS.get(spec["cls"].rpartition(".")[2], {})
                 # a KVCache's rows go in a buffer with the room its updates
@@ -898,7 +941,7 @@ class PagedPromptCache:
                 # the next token would copy every row into a new buffer
                 step = (getattr(cls, "step", 0) if cls.__name__ == "KVCache"
                         else 0)
-                for key in [k for k in stored[-1] if k.startswith(prefix)]:
+                for key in by_prefix[prefix]:
                     if not spec["sliced"]:
                         tag, shape = stored[whole - 1][key]
                         arrays[key] = mx.zeros(shape, _MX[tag])
@@ -960,8 +1003,8 @@ class PagedPromptCache:
             _all_done(futs)    # (a failed read: the others write on first)
             for f in futs:
                 f.result()
-            return [_rebuild(f"{i}.", s, o, arrays, n) for i, (s, o) in
-                    enumerate(zip(metas[-1]["layers"],
+            return [_rebuild(f"{i}.", s, o, arrays, by_prefix, n)
+                    for i, (s, o) in enumerate(zip(metas[-1]["layers"],
                                   metas[whole - 1]["layers"]))], n
         finally:
             _all_done(futs)    # no thread still reads a file or writes a view
