@@ -67,7 +67,7 @@ Compact packing also beat stock on every run (zero overlap) across two harder co
 
 ![Thunderbolt 5 streaming from 99 GiB to 319 GiB on a 36 GiB Mac](docs/cross-model-benchmark.png)
 
-See [docs/benchmarks.md](docs/benchmarks.md) for the full protocol, served 2,000-token coding runs with native drafting, and a matched-hardware oMLX comparison.
+See [docs/benchmarks.md](docs/benchmarks.md) for the full protocol, `(n - 1) / decode_seconds` post-first-token rates, served 2,000-token coding runs, and a matched-hardware oMLX comparison.
 
 ## Quick start
 
