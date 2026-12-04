@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The test machine was a 36 GiB Mac Studio with an M4 Max and an external OWC Envoy Ultra. It ran macOS 27.0.1, MLX 0.32.5, and MLX-LM 0.32.2. All 21 source shards reported the same revision. Together they held 106,275,548,677 bytes. [Hardware and source hashes](../benchmarks/results/environment.json) [Pinned Qwen3.8-Flash-Next checkpoint](https://huggingface.co/d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp/tree/0b047d1542f6778de69baa70c9663c9c99838832)
+The test machine was a 36 GiB M4 Max Mac Studio (500 GB internal SSD) with an external 4 TB OWC Envoy Ultra SSD. The Envoy Ultra connected over an 80 Gb/s Thunderbolt 5 link (USB4 v2, PCIe 4.0 x4 at 16.0 GT/s, OWC Aura Ultra IV 4TB). The machine ran macOS 27.0.1, MLX 0.32.5, and MLX-LM 0.32.2. All 21 Qwen source shards reported the same revision. Together they held 106,275,548,677 bytes. [Hardware and source hashes](../benchmarks/results/environment.json) [Pinned Qwen3.8-Flash-Next checkpoint](https://huggingface.co/d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp/tree/0b047d1542f6778de69baa70c9663c9c99838832)
 
 ## Generation
 
@@ -24,11 +24,11 @@ On macOS, a read with `F_NOCACHE` still hits the file cache when another read le
 
 This second 18-run test repeated all six permutations on the same Mac and prompt. It used a version 3 compact pack and the existing version 1 full pack. Every run started with 0.00 GB cached and produced the same 48 token IDs and text. [Cold-cache three-layout measurements](../benchmarks/results/decode-layouts-cold.json)
 
-| Layout | Added GiB | Tokens/s | Read wait | Read calls | Requested GB | Process disk GB during decode | Whole command |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Stock | 0.00 | 7.46 | 3.91 s | 49,833 | 15.43 | 15.46 | 13.29 s |
-| Compact | 7.03 | 8.20 | 3.22 s | 22,247 | 15.50 | 15.04 | 12.50 s |
-| Full | 63.28 | 8.11 | 3.39 s | 5,614 | 15.49 | 15.53 | 13.57 s |
+| Layout | Added GiB | Tokens/s | Read wait | Effective TB5 rate | Read calls | Requested GB | Process disk GB during decode | Whole command |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0.00 | 7.46 | 3.91 s | 3.94 GB/s | 49,833 | 15.43 | 15.46 | 13.29 s |
+| Compact | 7.03 | 8.20 | 3.22 s | 4.81 GB/s | 22,247 | 15.50 | 15.04 | 12.50 s |
+| Full | 63.28 | 8.11 | 3.39 s | 4.58 GB/s | 5,614 | 15.49 | 15.53 | 13.57 s |
 
 Compact cut read wait by 17.7% (3.06–3.31 s vs 3.79–3.99 s for stock). It beat stock in 6 of 6 groups on read wait and 5 of 6 on tokens/s. Full cut read wait by 13.5% (3.27–3.48 s) and beat stock in 6 of 6 groups on both metrics. Compact also beat full on read wait in 6 of 6 groups.
 
@@ -40,10 +40,10 @@ Two additional cold-cache tests checked whether the gain holds over longer respo
 
 ![Cold-cache read wait reduction and decode throughput gain across Qwen3.8 and DeepSeek-V4.1](cross-model-benchmark.png)
 
-| Workload | Budget | Added GiB | Stock tok/s | Compact tok/s | Stock read wait | Compact read wait | Read calls |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.8 (99 GiB, 154 tok, 57 GB read) | 8 GiB | 7.03 | 6.23 | 7.20 (+15.6%) | 15.22 s | 11.95 s (-21.5%) | 183,706 → 82,104 |
-| DeepSeek-V4.1 (319 GiB, 24 tok, 45 GB read) | 4 GiB | 31.64 | 1.89 | 2.17 (+14.7%) | 8.71 s | 7.81 s (-10.4%) | 30,791 → 13,794 |
+| Workload | Budget | Added GiB | Stock tok/s | Compact tok/s | Stock read wait | Compact read wait | Effective TB5 rate | Read calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.8 (99 GiB, 154 tok, 57 GB read) | 8 GiB | 7.03 | 6.23 | 7.20 (+15.6%) | 15.22 s | 11.95 s (-21.5%) | 3.74 → 4.78 GB/s | 183,706 → 82,104 |
+| DeepSeek-V4.1 (319 GiB, 24 tok, 45 GB read) | 4 GiB | 31.64 | 1.89 | 2.17 (+14.7%) | 8.71 s | 7.81 s (-10.4%) | 5.16 → 5.76 GB/s | 30,791 → 13,794 |
 
 On the 154-token Qwen3.8 answer (the prompt reached EOS at 154 tokens), compact beat stock on every run with zero overlap. Whole-command wall time dropped 12.0% (32.00 to 28.15 seconds). [Qwen 154-token cold measurements](../benchmarks/results/decode-qwen-154tok-cold.json)
 

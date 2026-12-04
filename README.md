@@ -1,52 +1,57 @@
 # Streamlx Pack
 
-Packing only quantization scales and biases beats full expert packing for SSD MoE streaming on Apple Silicon, at one ninth the extra disk space.
+Can you run 99 GiB to 319 GiB MoE models on a 36 GiB Mac by streaming them off a Thunderbolt 5 SSD? Yes, and packing only the quantization scales and biases (7.03 GiB) beats packing all 63.28 GiB of expert weights.
 
-This fork builds on Ian Hubbard's [Streamlx](https://github.com/srcterm/streamlx/tree/4d5b997a1a45057ee24b725ef5474c2329779575) (`4d5b997`). It lives as a separate benchmark repo while upstream lands its P1 and P3 refactors ([PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24)). The core runtime change spans about 35 lines in `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so outputs match stock Streamlx token for token.
+On a base 36 GiB M4 Max Mac Studio paired with an 80 Gb/s Thunderbolt 5 SSD (OWC Envoy Ultra, PCIe 4.0 x4):
 
-Read the full engineering breakdown in [Why compact beats full packing](docs/why-compact-beats-full.md).
+- **99 GiB `Qwen3.8-Flash-Next` (2.7x RAM)** runs in **13.0 GB peak MLX memory** at **8.20 tok/s** cold (9.83 tok/s OS cache). Served with native drafting, it reaches 12.3 to 15.3 tok/s.
+- **319 GiB `DeepSeek-V4.1-Flash` (8.9x RAM)** runs in **16.1 GB peak MLX memory** at **2.17 tok/s** cold. It sustains **5.76 GB/s** of random expert reads over Thunderbolt 5.
 
-## Why compact beats full
+This fork builds on Ian Hubbard's [Streamlx](https://github.com/srcterm/streamlx/tree/4d5b997a1a45057ee24b725ef5474c2329779575) (`4d5b997`) as a standalone benchmark repo while upstream lands its P1 and P3 refactors ([PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24)). The core runtime change spans about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout matches stock Streamlx token for token.
 
-A quantized MoE checkpoint stores each expert's weights, scales, and biases in nine separate tensors across multiple shards. On `Qwen3.8-Flash-Next` (98.98 GiB), each missing expert needs three 800 KiB weight rows and six scattered 50 KiB scale and bias rows.
+Read the full write-up: [Running 99 GiB and 319 GiB MoE models on a 36 GiB Mac over Thunderbolt 5](docs/thunderbolt5-moe-streaming.md).
 
-A **full pack** (63.28 GiB) copies all nine rows together into one 2.64 MiB read. A **compact pack** (7.03 GiB) packs only the six 50 KiB scale and bias rows into one 300 KiB read. It leaves the 800 KiB weights in the original shards.
+## Why compact packing beats full packing on Thunderbolt 5
+
+A quantized MoE checkpoint scatters each expert's weights, scales, and biases across nine separate tensors. On `Qwen3.8-Flash-Next` (98.98 GiB), each cache miss needs three 800 KiB weight rows and six 50 KiB scale and bias rows. Those scattered 50 KiB reads hold Thunderbolt 5 down to **3.94 GB/s**.
+
+A **full pack** (63.28 GiB) copies all nine rows into one 2.64 MiB read (**4.58 GB/s**). A **compact pack** (7.03 GiB) packs only the six 50 KiB scale and bias rows into one 300 KiB read (**4.81 GB/s**). It leaves the 800 KiB weights in the original shards.
 
 Compact beats full even from a verified cold file cache (`--evict-file-cache`, `msync(MS_INVALIDATE)`, 0.00 GB cached via `mincore`):
 
 - **Zero-copy weights vs scratch copy-out:** Single-piece 800 KiB weight reads go straight into MLX pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch.
-- **Small-read latency vs bandwidth:** On external NVMe, 800 KiB reads already saturate bandwidth on exact 16 KiB pages. The six unaligned 50 KiB reads per expert are latency-bound.
+- **Small-read latency vs TB5 bandwidth:** Over PCIe 4.0 x4 on Thunderbolt 5, 800 KiB reads already saturate bandwidth on exact 16 KiB pages. The six unaligned 50 KiB reads per expert are latency-bound.
 - **Shared shard cache with prefill:** Prefill reads from the original shards, so compact weight reads reuse shard pages warmed during loading and prefill.
 
 ## Results
 
-### Three layouts on Qwen3.8-Flash-Next (99 GiB on a 36 GiB M4 Max)
+### Three layouts on Qwen3.8-Flash-Next (99 GiB on 36 GiB RAM + TB5 SSD)
 
-All six permutations of stock, compact, and full ran in both OS-managed and cold-cache modes (36 runs total). Every run produced the exact same 48 token IDs and text.
+All six permutations of stock, compact, and full ran in both cold-cache and OS-managed modes (36 runs total). Every run produced the exact same 48 token IDs and text.
 
-| Layout | Extra disk | Decode (cold cache) | Read wait (cold) | Decode (OS cache) | Read calls (cold) |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Stock | 0 | 7.46 tok/s | 3.91 s | 8.63 tok/s | 49,833 |
-| Compact | 7.03 GiB | 8.20 tok/s (+9.9%) | 3.22 s (-17.7%) | 9.83 tok/s (+14.0%) | 22,247 |
-| Full | 63.28 GiB | 8.11 tok/s (+8.7%) | 3.39 s (-13.5%) | 9.78 tok/s (+13.4%) | 5,614 |
+| Layout | Extra disk | Cold decode | Cold read wait | Effective TB5 rate | OS-cache decode | Read calls (cold) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 7.46 tok/s | 3.91 s | 3.94 GB/s | 8.63 tok/s | 49,833 |
+| Compact | 7.03 GiB | 8.20 tok/s (+9.9%) | 3.22 s (-17.7%) | 4.81 GB/s | 9.83 tok/s (+14.0%) | 22,247 |
+| Full | 63.28 GiB | 8.11 tok/s (+8.7%) | 3.39 s (-13.5%) | 4.58 GB/s | 9.78 tok/s (+13.4%) | 5,614 |
 
 Compact beat both stock and full on cold read wait in 6 of 6 permutation groups.
 
-![Cold-cache decode breakdown, generation speed, and extra disk space for stock, compact, and full layouts](docs/layout-benchmark.png)
+![Streaming a 99 GiB MoE model on a 36 GiB Mac over Thunderbolt 5](docs/layout-benchmark.png)
 
-### Longer decode and a 319 GiB second model (cold cache)
+### Longer decode and 319 GiB DeepSeek-V4.1 (cold cache)
 
-Compact packing also beat stock on every run (zero overlap) across two harder cold-cache tests. One ran a full 154-token Qwen3.8 response (57 GB read per run). The second ran a 319 GiB `DeepSeek-V4.1-Flash` model whose scale and bias rows are 360 KiB (7.2x larger than Qwen's 50 KiB).
+Compact packing also beat stock on every run (zero overlap) on two harder cold-cache workloads. One ran a full 154-token Qwen3.8 response (57 GB read per run). The second ran a 319 GiB `DeepSeek-V4.1-Flash` model (1.87 GB/token off SSD, 360 KiB scale and bias rows).
 
-| Model & workload | Extra disk | Stock | Compact | Read wait change | Read calls |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Qwen3.8 (99 GiB, 48 tok, 8 GiB budget) | 7.03 GiB | 7.46 tok/s | 8.20 tok/s (+9.9%) | -17.7% (3.91 → 3.22 s) | 49,833 → 22,247 |
-| Qwen3.8 (99 GiB, 154 tok, 8 GiB budget) | 7.03 GiB | 6.23 tok/s | 7.20 tok/s (+15.6%) | -21.5% (15.22 → 11.95 s) | 183,706 → 82,104 |
-| DeepSeek-V4.1 (319 GiB, 24 tok, 4 GiB budget) | 31.64 GiB | 1.89 tok/s | 2.17 tok/s (+14.7%) | -10.4% (8.71 → 7.81 s) | 30,791 → 13,794 |
+| Model & workload | Peak MLX | Extra disk | Stock | Compact | TB5 read wait | Effective TB5 rate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.8 (99 GiB, 48 tok, 8 GiB pool) | 13.0 GB | 7.03 GiB | 7.46 tok/s | 8.20 tok/s (+9.9%) | -17.7% (3.91 → 3.22 s) | 3.94 → 4.81 GB/s |
+| Qwen3.8 (99 GiB, 154 tok, 8 GiB pool) | 13.0 GB | 7.03 GiB | 6.23 tok/s | 7.20 tok/s (+15.6%) | -21.5% (15.22 → 11.95 s) | 3.74 → 4.78 GB/s |
+| DeepSeek-V4.1 (319 GiB, 24 tok, 4 GiB pool) | 16.1 GB | 31.64 GiB | 1.89 tok/s | 2.17 tok/s (+14.7%) | -10.4% (8.71 → 7.81 s) | 5.16 → 5.76 GB/s |
 
-![Cold-cache read wait reduction and decode speed gain across Qwen3.8 and DeepSeek-V4.1](docs/cross-model-benchmark.png)
+![Thunderbolt 5 streaming from 99 GiB to 319 GiB on a 36 GiB Mac](docs/cross-model-benchmark.png)
 
-All tests ran on a 36 GiB M4 Max with an external OWC Envoy Ultra SSD. See [docs/benchmarks.md](docs/benchmarks.md) for the full protocol, served 2,000-token coding runs with native drafting, and a matched-hardware oMLX comparison.
+See [docs/benchmarks.md](docs/benchmarks.md) for the full protocol, served 2,000-token coding runs with native drafting, and a matched-hardware oMLX comparison.
 
 ## Quick start
 
@@ -58,7 +63,7 @@ source .venv/bin/activate
 python -m pip install .
 ```
 
-Start with the compact layout. Set the paths to an existing local MLX checkpoint and a new directory on the SSD.
+Start with the compact layout. Set the paths to an existing local MLX checkpoint and a new directory on your SSD.
 
 ```sh
 model='/path/to/local/checkpoint'
