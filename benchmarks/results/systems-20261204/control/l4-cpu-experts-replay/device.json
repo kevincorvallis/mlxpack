@@ -1,0 +1,607 @@
+{
+  "scope": "entire device, sampled, includes other applications",
+  "target_interval_s": 0.2,
+  "samples": [
+    {
+      "pcie_tx_KBps": 537,
+      "pcie_rx_KBps": 390,
+      "util_pct": 0.0,
+      "device_used_bytes": 0,
+      "watts": 17.89,
+      "monotonic_s": 924.414577665
+    },
+    {
+      "pcie_tx_KBps": 13134,
+      "pcie_rx_KBps": 33886,
+      "util_pct": 0.0,
+      "device_used_bytes": 3145728,
+      "watts": 17.93,
+      "monotonic_s": 924.6216796435
+    },
+    {
+      "pcie_tx_KBps": 13916,
+      "pcie_rx_KBps": 6640,
+      "util_pct": 2.0,
+      "device_used_bytes": 203423744,
+      "watts": 19.37,
+      "monotonic_s": 924.8121069829999
+    },
+    {
+      "pcie_tx_KBps": 488,
+      "pcie_rx_KBps": 341,
+      "util_pct": 0.0,
+      "device_used_bytes": 203423744,
+      "watts": 20.4,
+      "monotonic_s": 925.011971489
+    },
+    {
+      "pcie_tx_KBps": 1464,
+      "pcie_rx_KBps": 8056,
+      "util_pct": 17.0,
+      "device_used_bytes": 457179136,
+      "watts": 24.18,
+      "monotonic_s": 925.2134927945
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 292,
+      "util_pct": 3.0,
+      "device_used_bytes": 941621248,
+      "watts": 25.02,
+      "monotonic_s": 925.4129150005001
+    },
+    {
+      "pcie_tx_KBps": 9863,
+      "pcie_rx_KBps": 66455,
+      "util_pct": 0.0,
+      "device_used_bytes": 956301312,
+      "watts": 30.08,
+      "monotonic_s": 925.6130214469999
+    },
+    {
+      "pcie_tx_KBps": 26562,
+      "pcie_rx_KBps": 4597509,
+      "util_pct": 1.0,
+      "device_used_bytes": 960495616,
+      "watts": 29.94,
+      "monotonic_s": 925.8131714384999
+    },
+    {
+      "pcie_tx_KBps": 559619,
+      "pcie_rx_KBps": 4856933,
+      "util_pct": 41.0,
+      "device_used_bytes": 960495616,
+      "watts": 30.47,
+      "monotonic_s": 926.013559159
+    },
+    {
+      "pcie_tx_KBps": 544482,
+      "pcie_rx_KBps": 4840429,
+      "util_pct": 39.0,
+      "device_used_bytes": 960495616,
+      "watts": 31.1,
+      "monotonic_s": 926.2134910275
+    },
+    {
+      "pcie_tx_KBps": 550781,
+      "pcie_rx_KBps": 4869287,
+      "util_pct": 40.0,
+      "device_used_bytes": 960495616,
+      "watts": 31.53,
+      "monotonic_s": 926.4136748925
+    },
+    {
+      "pcie_tx_KBps": 22802,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 34.0,
+      "device_used_bytes": 960495616,
+      "watts": 32.27,
+      "monotonic_s": 926.6143641865
+    },
+    {
+      "pcie_tx_KBps": 13085,
+      "pcie_rx_KBps": 53808,
+      "util_pct": 8.0,
+      "device_used_bytes": 964689920,
+      "watts": 32.84,
+      "monotonic_s": 926.8143308275
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 8.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.57,
+      "monotonic_s": 927.0146717355
+    },
+    {
+      "pcie_tx_KBps": 24511,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.71,
+      "monotonic_s": 927.215006775
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 52539,
+      "util_pct": 9.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.72,
+      "monotonic_s": 927.415082667
+    },
+    {
+      "pcie_tx_KBps": 13281,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 8.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.77,
+      "monotonic_s": 927.615412735
+    },
+    {
+      "pcie_tx_KBps": 24121,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.93,
+      "monotonic_s": 927.8152385025
+    },
+    {
+      "pcie_tx_KBps": 13476,
+      "pcie_rx_KBps": 56054,
+      "util_pct": 8.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.71,
+      "monotonic_s": 928.015265763
+    },
+    {
+      "pcie_tx_KBps": 555078,
+      "pcie_rx_KBps": 4848095,
+      "util_pct": 40.0,
+      "device_used_bytes": 964689920,
+      "watts": 33.66,
+      "monotonic_s": 928.2151053455
+    },
+    {
+      "pcie_tx_KBps": 543115,
+      "pcie_rx_KBps": 4655468,
+      "util_pct": 40.0,
+      "device_used_bytes": 966787072,
+      "watts": 33.52,
+      "monotonic_s": 928.415527724
+    },
+    {
+      "pcie_tx_KBps": 547460,
+      "pcie_rx_KBps": 4633935,
+      "util_pct": 40.0,
+      "device_used_bytes": 968884224,
+      "watts": 33.72,
+      "monotonic_s": 928.615199433
+    },
+    {
+      "pcie_tx_KBps": 23828,
+      "pcie_rx_KBps": 50488,
+      "util_pct": 39.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.53,
+      "monotonic_s": 928.8185133115
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.49,
+      "monotonic_s": 929.0162937685
+    },
+    {
+      "pcie_tx_KBps": 13232,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 929.216188802
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.47,
+      "monotonic_s": 929.4162681939999
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.6,
+      "monotonic_s": 929.6164614465
+    },
+    {
+      "pcie_tx_KBps": 23779,
+      "pcie_rx_KBps": 53955,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.35,
+      "monotonic_s": 929.8167643575
+    },
+    {
+      "pcie_tx_KBps": 24023,
+      "pcie_rx_KBps": 50488,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.53,
+      "monotonic_s": 930.0168952614999
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 43066,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.47,
+      "monotonic_s": 930.2178792560001
+    },
+    {
+      "pcie_tx_KBps": 545507,
+      "pcie_rx_KBps": 4975683,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.4,
+      "monotonic_s": 930.4165770980001
+    },
+    {
+      "pcie_tx_KBps": 566796,
+      "pcie_rx_KBps": 4764160,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.56,
+      "monotonic_s": 930.616908125
+    },
+    {
+      "pcie_tx_KBps": 570312,
+      "pcie_rx_KBps": 4794189,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.48,
+      "monotonic_s": 930.8171149925
+    },
+    {
+      "pcie_tx_KBps": 24511,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 39.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.85,
+      "monotonic_s": 931.017575962
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 52734,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.86,
+      "monotonic_s": 931.2181263685
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.08,
+      "monotonic_s": 931.4178617279999
+    },
+    {
+      "pcie_tx_KBps": 24072,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.11,
+      "monotonic_s": 931.618013197
+    },
+    {
+      "pcie_tx_KBps": 23779,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.03,
+      "monotonic_s": 931.8180774635
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 54052,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.08,
+      "monotonic_s": 932.018464542
+    },
+    {
+      "pcie_tx_KBps": 13476,
+      "pcie_rx_KBps": 50488,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.78,
+      "monotonic_s": 932.2184075265
+    },
+    {
+      "pcie_tx_KBps": 24414,
+      "pcie_rx_KBps": 4377587,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 932.4185765044999
+    },
+    {
+      "pcie_tx_KBps": 557226,
+      "pcie_rx_KBps": 4762451,
+      "util_pct": 40.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 932.6185389055
+    },
+    {
+      "pcie_tx_KBps": 547607,
+      "pcie_rx_KBps": 4766113,
+      "util_pct": 40.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.45,
+      "monotonic_s": 932.8183779905
+    },
+    {
+      "pcie_tx_KBps": 550634,
+      "pcie_rx_KBps": 4793554,
+      "util_pct": 40.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.13,
+      "monotonic_s": 933.018417206
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 37.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.3,
+      "monotonic_s": 933.218888528
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 53955,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.39,
+      "monotonic_s": 933.4192249645
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 54052,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.45,
+      "monotonic_s": 933.619336733
+    },
+    {
+      "pcie_tx_KBps": 13427,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.45,
+      "monotonic_s": 933.819419537
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.62,
+      "monotonic_s": 934.0195802255
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.74,
+      "monotonic_s": 934.219894015
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.64,
+      "monotonic_s": 934.4198246430001
+    },
+    {
+      "pcie_tx_KBps": 396777,
+      "pcie_rx_KBps": 4788134,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 934.6207457015
+    },
+    {
+      "pcie_tx_KBps": 565576,
+      "pcie_rx_KBps": 4850341,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.94,
+      "monotonic_s": 934.8197084779999
+    },
+    {
+      "pcie_tx_KBps": 557910,
+      "pcie_rx_KBps": 4766113,
+      "util_pct": 40.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.18,
+      "monotonic_s": 935.0202058465
+    },
+    {
+      "pcie_tx_KBps": 562792,
+      "pcie_rx_KBps": 4818798,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.19,
+      "monotonic_s": 935.2203283195
+    },
+    {
+      "pcie_tx_KBps": 13037,
+      "pcie_rx_KBps": 50488,
+      "util_pct": 29.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.04,
+      "monotonic_s": 935.4204451665
+    },
+    {
+      "pcie_tx_KBps": 24121,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.04,
+      "monotonic_s": 935.6206110635001
+    },
+    {
+      "pcie_tx_KBps": 24218,
+      "pcie_rx_KBps": 54003,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 34.01,
+      "monotonic_s": 935.82063526
+    },
+    {
+      "pcie_tx_KBps": 24462,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.74,
+      "monotonic_s": 936.020812406
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 54052,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 936.2207408475
+    },
+    {
+      "pcie_tx_KBps": 23583,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.69,
+      "monotonic_s": 936.421241335
+    },
+    {
+      "pcie_tx_KBps": 24462,
+      "pcie_rx_KBps": 52539,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.93,
+      "monotonic_s": 936.6211108675
+    },
+    {
+      "pcie_tx_KBps": 575146,
+      "pcie_rx_KBps": 4848535,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.8,
+      "monotonic_s": 936.8214148635
+    },
+    {
+      "pcie_tx_KBps": 566845,
+      "pcie_rx_KBps": 4703857,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.71,
+      "monotonic_s": 937.021310044
+    },
+    {
+      "pcie_tx_KBps": 562255,
+      "pcie_rx_KBps": 4842285,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.86,
+      "monotonic_s": 937.221255941
+    },
+    {
+      "pcie_tx_KBps": 551904,
+      "pcie_rx_KBps": 4850976,
+      "util_pct": 41.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.86,
+      "monotonic_s": 937.421658344
+    },
+    {
+      "pcie_tx_KBps": 23974,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 18.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.88,
+      "monotonic_s": 937.6220053935
+    },
+    {
+      "pcie_tx_KBps": 23779,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.91,
+      "monotonic_s": 937.8220741875
+    },
+    {
+      "pcie_tx_KBps": 24121,
+      "pcie_rx_KBps": 52587,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.97,
+      "monotonic_s": 938.022255145
+    },
+    {
+      "pcie_tx_KBps": 13037,
+      "pcie_rx_KBps": 50537,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.98,
+      "monotonic_s": 938.2220647925
+    },
+    {
+      "pcie_tx_KBps": 24511,
+      "pcie_rx_KBps": 50488,
+      "util_pct": 9.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.89,
+      "monotonic_s": 938.4223458435
+    },
+    {
+      "pcie_tx_KBps": 23632,
+      "pcie_rx_KBps": 51171,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.91,
+      "monotonic_s": 938.622568888
+    },
+    {
+      "pcie_tx_KBps": 19531,
+      "pcie_rx_KBps": 52734,
+      "util_pct": 8.0,
+      "device_used_bytes": 973078528,
+      "watts": 33.99,
+      "monotonic_s": 938.82371766
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 292,
+      "util_pct": 21.0,
+      "device_used_bytes": 243269632,
+      "watts": 34.22,
+      "monotonic_s": 939.0221263195
+    },
+    {
+      "pcie_tx_KBps": 488,
+      "pcie_rx_KBps": 341,
+      "util_pct": 5.0,
+      "device_used_bytes": 0,
+      "watts": 33.93,
+      "monotonic_s": 939.2220971439999
+    }
+  ],
+  "errors": []
+}

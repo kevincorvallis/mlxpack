@@ -79,8 +79,10 @@ class ExpertReader:
         self._stats_lock = threading.Lock()
         self._workers = workers
         self._ex = ThreadPoolExecutor(max_workers=workers)
-        self.bytes_read = 0      # actual bytes off the device (incl. gap waste)
+        self.bytes_read = 0      # bytes requested, including gaps and cached reads
         self.reads = 0           # preads issued (post-merge)
+        self.track_pack_reads = False
+        self.pack_bytes_requested = self.pack_reads_requested = 0
         self._vectors: dict[str, np.ndarray] = {}   # tensor name -> its values
 
     def _fd(self, path: str) -> int:
@@ -153,6 +155,19 @@ class ExpertReader:
             spans.append((path, off, n, [buf]))
         return spans
 
+    def _count_pack_spans(self, spans):
+        """Count spans aimed at the sidecar for optional benchmark reports."""
+        if self.track_pack_reads and self.expert_pack is not None:
+            pack = self.expert_pack.path
+            count = total = 0
+            for path, _, size, _ in spans:
+                if path == pack:
+                    count += 1
+                    total += size
+            with self._stats_lock:
+                self.pack_reads_requested += count
+                self.pack_bytes_requested += total
+
     def read_ranges(self, requests, convert, wait=None) -> dict:
         """[(key, path, off, n)] -> {key: convert(key, view of its n bytes)}.
         convert runs on the reading thread right after its span arrives (the
@@ -160,6 +175,7 @@ class ExpertReader:
         is called with the read futures before they are harvested (it must
         return only once all of them are done)."""
         spans = self._plan(requests)
+        self._count_pack_spans(spans)
 
         def read_span(span):
             path, off, n, members = span
@@ -218,6 +234,7 @@ class ExpertReader:
         if not requests:
             return
         spans = self._plan_into(requests, merge_gap)
+        self._count_pack_spans(spans)
 
         def read_span(span):
             path, off, n, items = span
@@ -340,6 +357,7 @@ class ExpertReader:
         with self._stats_lock:
             self.bytes_read = 0
             self.reads = 0
+            self.pack_bytes_requested = self.pack_reads_requested = 0
 
     def close(self) -> None:
         self._ex.shutdown(wait=True)

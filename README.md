@@ -15,6 +15,8 @@ On a 36 GiB M4 Max Mac Studio (500 GB internal SSD) with an 80 Gb/s Thunderbolt 
 
 Read the full write-up (including cost per tok/s): [Running 99 GiB and 319 GiB MoE models on a 36 GiB Mac over Thunderbolt 5](docs/thunderbolt5-moe-streaming.md).
 
+The [Metal and CUDA study](docs/systems-study.md) compares identical OLMoE weights across three accelerators and measures cold and primed expert streaming on the Mac.
+
 ## Unified RAM vs. Internal SSD vs. Thunderbolt 5 SSD
 
 On `Qwen3-30B-A3B-4bit` (16.01 GiB, 128 tokens, same engine, 2 GiB pool for SSD runs), every SSD run started at 0.00 GB cached via `mincore`. The unified RAM row reports four warm steady-state runs after one warmup, avoiding cold Metal JIT and GPU clock ramp. Fresh-process cold resident runs (36.7 tok/s median) remain in the JSON receipt. All 15 runs produced exact token matches:

@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:18:18.027238+00:00",
+  "host": {
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 14,
+    "hostname": "trinity",
+    "machdep.cpu.brand_string": "Apple M4 Max",
+    "hw.memsize": "38654705664",
+    "hw.physicalcpu": "14",
+    "hw.model": "Mac16,9",
+    "gpus": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "sppci_cores": "32"
+      }
+    ]
+  },
+  "parameters": {
+    "storage_dir": "/private/tmp",
+    "read_file": null,
+    "sections": "storage",
+    "file_mib": 2048,
+    "mem_mib": 256,
+    "gpu_mib": 256,
+    "seconds": 16.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "trinity-internal-2.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      12.21875,
+      10.87890625,
+      9.4375
+    ],
+    "cpu_sample": "CPU usage: 14.99% user, 19.25% sys, 65.75% idle ",
+    "top_processes_snapshot": [
+      {
+        "process": "DeviceFS",
+        "pcpu": 197.4
+      },
+      {
+        "process": "Anki",
+        "pcpu": 68.4
+      },
+      {
+        "process": "WindowServer",
+        "pcpu": 13.1
+      },
+      {
+        "process": "Cursor Helper (Plugin): extension-host Agents Window [1-4]",
+        "pcpu": 10.6
+      },
+      {
+        "process": "usbaudiod",
+        "pcpu": 10.5
+      }
+    ]
+  },
+  "storage": {
+    "storage": {
+      "volume": {
+        "DeviceIdentifier": "disk3s5",
+        "DeviceBlockSize": 4096,
+        "BusProtocol": "Apple Fabric",
+        "MediaName": "",
+        "SolidState": true,
+        "FilesystemType": "apfs",
+        "Internal": true,
+        "TotalSize": 494384795648,
+        "APFSPhysicalStores": [
+          {
+            "APFSPhysicalStore": "disk0s2"
+          }
+        ],
+        "ParentWholeDisk": "disk3"
+      },
+      "physical_disks": [
+        {
+          "DeviceIdentifier": "disk0",
+          "DeviceBlockSize": 4096,
+          "BusProtocol": "Apple Fabric",
+          "MediaName": "APPLE SSD AP0512Z",
+          "SolidState": true,
+          "Internal": true,
+          "TotalSize": 500277792768,
+          "ParentWholeDisk": "disk0"
+        }
+      ]
+    },
+    "tested_directory": "/private/tmp",
+    "source_kind": "fresh random fixture",
+    "file_bytes": 2147483648,
+    "cache_bypass": "F_NOCACHE + F_RDAHEAD disabled",
+    "alignment_bytes": 4096,
+    "cold_validation": "OS process read-byte counter; device, hypervisor and provider caches are unobserved",
+    "sequential": {
+      "burst": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 1.000271042023087,
+        "operations": 1225,
+        "bytes_read": 5138022400,
+        "GBps": 5.1366301573702975,
+        "IOPS": 1224.6680634904617,
+        "process_storage_read_bytes": 5138022400,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      "sustained": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 16.00019470899133,
+        "operations": 19542,
+        "bytes_read": 81965088768,
+        "GBps": 5.122755707587709,
+        "IOPS": 1221.360136887481,
+        "process_storage_read_bytes": 81965088768,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    },
+    "random": [
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 1,
+        "seconds": 1.0000833329977468,
+        "operations": 14187,
+        "bytes_read": 58109952,
+        "GBps": 0.05810510992700538,
+        "IOPS": 14185.817853272798,
+        "process_storage_read_bytes": 58109952,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 8,
+        "seconds": 1.0001441249914933,
+        "operations": 96824,
+        "bytes_read": 396591104,
+        "GBps": 0.3965339535473182,
+        "IOPS": 96810.04725276322,
+        "process_storage_read_bytes": 396591104,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 1,
+        "seconds": 1.0000460839946754,
+        "operations": 6980,
+        "bytes_read": 1829765120,
+        "GBps": 1.829680800999709,
+        "IOPS": 6979.678348540149,
+        "process_storage_read_bytes": 1829765120,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 8,
+        "seconds": 1.0003546249936335,
+        "operations": 21774,
+        "bytes_read": 5707923456,
+        "GBps": 5.705900001248384,
+        "IOPS": 21766.281132691896,
+        "process_storage_read_bytes": 5707923456,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 1,
+        "seconds": 1.0003488750080578,
+        "operations": 1579,
+        "bytes_read": 4365619200,
+        "GBps": 4.364096675737088,
+        "IOPS": 1578.449318481296,
+        "process_storage_read_bytes": 4365619200,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 8,
+        "seconds": 1.003457459009951,
+        "operations": 2270,
+        "bytes_read": 6276096000,
+        "GBps": 6.254471421431491,
+        "IOPS": 2262.1786101821076,
+        "process_storage_read_bytes": 6276096000,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    ],
+    "status": "measured"
+  }
+}

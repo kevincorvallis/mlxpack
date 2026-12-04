@@ -1,0 +1,22 @@
+contrast,arm,pair,phase,decode_change_pct
+primed vs cold,deepseek-envoy,1,within pair,11.965172819079761
+primed vs cold,deepseek-envoy,2,within pair,-2.207838210770574
+primed vs cold,deepseek-envoy,3,within pair,-0.02781177604662677
+primed vs cold,qwen-envoy,1,within pair,13.993496112004888
+primed vs cold,qwen-envoy,2,within pair,3.161845296588406
+primed vs cold,qwen-envoy,3,within pair,9.555520575224019
+primed vs cold,qwen-spec-envoy,1,within pair,3.344587737745286
+primed vs cold,qwen-spec-envoy,2,within pair,7.75316983507317
+primed vs cold,qwen-spec-envoy,3,within pair,0.40982511393294896
+primed vs cold,qwen-split-external,1,within pair,-2.768528221786559
+primed vs cold,qwen-split-external,2,within pair,-7.278771619463753
+primed vs cold,qwen-split-external,3,within pair,5.861884886879953
+internal sidecar vs external sidecar,qwen-crossover,1,cold_verified,2.2604709173978277
+primed vs cold,qwen-split-internal,1,within pair,0.6247192307784477
+internal sidecar vs external sidecar,qwen-crossover,1,primed_partly_resident,5.82922366887384
+internal sidecar vs external sidecar,qwen-crossover,2,cold_verified,22.92894782392192
+primed vs cold,qwen-split-internal,2,within pair,-5.172481446746358
+internal sidecar vs external sidecar,qwen-crossover,2,primed_partly_resident,25.721447872361413
+internal sidecar vs external sidecar,qwen-crossover,3,cold_verified,2.0829339335044272
+primed vs cold,qwen-split-internal,3,within pair,-19.00016785615286
+internal sidecar vs external sidecar,qwen-crossover,3,primed_partly_resident,-21.89161828923678

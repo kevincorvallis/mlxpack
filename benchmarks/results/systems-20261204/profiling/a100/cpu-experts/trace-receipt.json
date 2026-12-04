@@ -1,0 +1,48 @@
+{
+  "nsys_version": "NVIDIA Nsight Systems version 2025.1.3.140-251335620677v0",
+  "files": {
+    "nsys-cpu-experts.nsys-rep": {
+      "size": 1483015,
+      "sha256": "b171473440dbe13f881e839be270d91a6b7d1688df31e00fbc359661c94a3d22",
+      "private_local_copy_verified": true
+    },
+    "nsys-cpu-experts.sqlite": {
+      "size": 3776512,
+      "sha256": "7b034ff3e24cad6ac7de7485cb91e48628687901ef88232ad9b765681c6dc1ba"
+    },
+    "memcpy.json": {
+      "size": 6470,
+      "sha256": "30b5662314bff49c7df4ebf9d0b44c990e02233b5320ba2f7df03404267dde1e"
+    }
+  },
+  "request_ids": {
+    "request-00": {
+      "n": 64,
+      "sha256_json_array_no_spaces": "b2c5870ef810b04ef760d77a5c6e9538f6a4596b6f3e97769b21ec79878c1e56",
+      "phase": "first_request"
+    },
+    "request-01": {
+      "n": 64,
+      "sha256_json_array_no_spaces": "b2c5870ef810b04ef760d77a5c6e9538f6a4596b6f3e97769b21ec79878c1e56",
+      "phase": "resident_repeat"
+    },
+    "request-02": {
+      "n": 64,
+      "sha256_json_array_no_spaces": "b2c5870ef810b04ef760d77a5c6e9538f6a4596b6f3e97769b21ec79878c1e56",
+      "phase": "resident_repeat"
+    }
+  },
+  "profiled_control": {
+    "weight_sha256": "0d2041079673f86d305b3f26f6744446f2f2236b51b49a7115fb6ed503748bd4",
+    "binary_sha256": "155b44154aa4ae39cf22e31c0e2163e5b8a27a88c86a35c0ed02907bb402d8bb",
+    "all_output_tokens_equal": true,
+    "decoding_mode": "greedy",
+    "prompt_cache": false,
+    "output_tokens": 64,
+    "weight_placement": "cpu-experts",
+    "weight_repack_disabled": false,
+    "seed": 1,
+    "context": 2048
+  },
+  "retention": "Nsight reports of at most 100 MB were retained in private local scratch only; check per-file verified flags. SQLite exports are deleted with the temporary disk. Redacted summaries and fingerprints are shareable."
+}

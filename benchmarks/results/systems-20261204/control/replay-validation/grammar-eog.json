@@ -1,0 +1,18 @@
+{
+  "status": "invalid_sampler_combination",
+  "measured_requests": 0,
+  "initial_conditions": {
+    "grammar": "exact token-ID sequence",
+    "ignore_eos": true,
+    "n_predict": 64
+  },
+  "observed": "0.00.629.017 E srv    send_error: task id = 0, error: Failed to initialize samplers: EOG tokens cannot be banned when a grammar is set",
+  "corrected_conditions": {
+    "grammar": "same exact token-ID sequence",
+    "ignore_eos": false,
+    "n_predict": 64
+  },
+  "evidence": "grammar-eog.log",
+  "server_log_sha256": "864afdb82c36a161d7a16d781982f187efb76be811d004201d88543dd0a7232e",
+  "verified_corrected_run": "../metal-resident-replay/manifest.json"
+}

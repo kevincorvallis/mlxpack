@@ -1,0 +1,228 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:20:21.197286+00:00",
+  "host": {
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 14,
+    "hostname": "trinity",
+    "machdep.cpu.brand_string": "Apple M4 Max",
+    "hw.memsize": "38654705664",
+    "hw.physicalcpu": "14",
+    "hw.model": "Mac16,9",
+    "gpus": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "sppci_cores": "32"
+      }
+    ]
+  },
+  "parameters": {
+    "storage_dir": "/private/tmp",
+    "read_file": null,
+    "sections": "storage",
+    "random_only": true,
+    "file_mib": 2048,
+    "mem_mib": 256,
+    "gpu_mib": 256,
+    "seconds": 1.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "trinity-latency-internal.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      9.642578125,
+      10.70654296875,
+      9.5849609375
+    ],
+    "cpu_sample": "CPU usage: 17.43% user, 34.76% sys, 47.79% idle ",
+    "top_processes_snapshot": [
+      {
+        "process": "DeviceFS",
+        "pcpu": 308.3
+      },
+      {
+        "process": "Anki",
+        "pcpu": 64.1
+      },
+      {
+        "process": "(du)",
+        "pcpu": 16.6
+      },
+      {
+        "process": "fskitd",
+        "pcpu": 12.4
+      },
+      {
+        "process": "usbaudiod",
+        "pcpu": 9.9
+      }
+    ]
+  },
+  "storage": {
+    "storage": {
+      "volume": {
+        "DeviceIdentifier": "disk3s5",
+        "DeviceBlockSize": 4096,
+        "BusProtocol": "Apple Fabric",
+        "MediaName": "",
+        "SolidState": true,
+        "FilesystemType": "apfs",
+        "Internal": true,
+        "TotalSize": 494384795648,
+        "APFSPhysicalStores": [
+          {
+            "APFSPhysicalStore": "disk0s2"
+          }
+        ],
+        "ParentWholeDisk": "disk3"
+      },
+      "physical_disks": [
+        {
+          "DeviceIdentifier": "disk0",
+          "DeviceBlockSize": 4096,
+          "BusProtocol": "Apple Fabric",
+          "MediaName": "APPLE SSD AP0512Z",
+          "SolidState": true,
+          "Internal": true,
+          "TotalSize": 500277792768,
+          "ParentWholeDisk": "disk0"
+        }
+      ]
+    },
+    "tested_directory": "/private/tmp",
+    "source_kind": "fresh random fixture",
+    "file_bytes": 2147483648,
+    "cache_bypass": "F_NOCACHE + F_RDAHEAD disabled",
+    "alignment_bytes": 4096,
+    "cold_validation": "OS process read-byte counter; device, hypervisor and provider caches are unobserved",
+    "sequential": {},
+    "random": [
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 1,
+        "seconds": 1.000083499995526,
+        "operations": 13729,
+        "bytes_read": 56233984,
+        "GBps": 0.056229288854632214,
+        "IOPS": 13727.853724275443,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 13729,
+          "p50": 70,
+          "p95": 82,
+          "p99": 112
+        },
+        "process_storage_read_bytes": 56233984,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 8,
+        "seconds": 1.000170541985426,
+        "operations": 92414,
+        "bytes_read": 378527744,
+        "GBps": 0.37846320013443835,
+        "IOPS": 92398.24222032186,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 92414,
+          "p50": 80,
+          "p95": 122,
+          "p99": 158
+        },
+        "process_storage_read_bytes": 378527744,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 1,
+        "seconds": 1.0000402080186177,
+        "operations": 6886,
+        "bytes_read": 1805123584,
+        "GBps": 1.8050510064755256,
+        "IOPS": 6885.723138715842,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 6886,
+          "p50": 143,
+          "p95": 172,
+          "p99": 191
+        },
+        "process_storage_read_bytes": 1805123584,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 8,
+        "seconds": 1.0003483750042506,
+        "operations": 21153,
+        "bytes_read": 5545132032,
+        "GBps": 5.543200919356157,
+        "IOPS": 21145.63338987792,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 21153,
+          "p50": 361,
+          "p95": 445,
+          "p99": 704
+        },
+        "process_storage_read_bytes": 5545132032,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 1,
+        "seconds": 1.0003720840031747,
+        "operations": 1626,
+        "bytes_read": 4495564800,
+        "GBps": 4.493892694416424,
+        "IOPS": 1625.3952164411255,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 1626,
+          "p50": 606,
+          "p95": 682,
+          "p99": 792
+        },
+        "process_storage_read_bytes": 4495564800,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 8,
+        "seconds": 1.0031004999764264,
+        "operations": 2360,
+        "bytes_read": 6524928000,
+        "GBps": 6.504759991798769,
+        "IOPS": 2352.705436848513,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 2360,
+          "p50": 3393,
+          "p95": 3508,
+          "p99": 3662
+        },
+        "process_storage_read_bytes": 6524928000,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    ],
+    "status": "measured"
+  }
+}
