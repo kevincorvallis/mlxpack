@@ -1,0 +1,45 @@
+{
+  "cached_before_bytes": {
+    "shards": 832913408,
+    "pack": 0
+  },
+  "load_average_before": [
+    8.8935546875,
+    9.44189453125,
+    9.5869140625
+  ],
+  "swap_before_mib": 19674.06,
+  "pair": 1,
+  "phase": "primed",
+  "wall_s": 13.95544145902386,
+  "swap_after_mib": 19896.5,
+  "load_average_after": [
+    9.11328125,
+    9.46728515625,
+    9.5927734375
+  ],
+  "pressure_after": 1,
+  "matches_first_run": true,
+  "cache_class": "primed_partly_resident",
+  "token_interval_decode_tps": 6.957622901816057,
+  "itl_p50_ms": 136.36633299756795,
+  "itl_p95_ms": 239.7077667032133,
+  "device_during_generation": {
+    "sampled_system_joules": 687.8145540444269,
+    "system_energy_covered_s": 6.534686374972807,
+    "samples": 14,
+    "mean_gpu_util_pct": 88.28571428571429,
+    "peak_sampled_device_used_bytes": 21006942208,
+    "sampled_gpu_joules": null,
+    "energy_covered_s": null
+  },
+  "device_during_command": {
+    "sampled_system_joules": 1388.7926986478992,
+    "system_energy_covered_s": 13.586929083481664,
+    "samples": 28,
+    "mean_gpu_util_pct": 84.85714285714286,
+    "peak_sampled_device_used_bytes": 21006942208,
+    "sampled_gpu_joules": null,
+    "energy_covered_s": null
+  }
+}

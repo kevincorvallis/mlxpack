@@ -1,0 +1,167 @@
+{
+  "scope": "entire device, sampled, includes other applications",
+  "target_interval_s": 0.2,
+  "samples": [
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 292,
+      "util_pct": 0.0,
+      "device_used_bytes": 0,
+      "watts": 45.6,
+      "monotonic_s": 1166.7446713260001
+    },
+    {
+      "pcie_tx_KBps": 11474,
+      "pcie_rx_KBps": 35791,
+      "util_pct": 0.0,
+      "device_used_bytes": 6291456,
+      "watts": 46.15,
+      "monotonic_s": 1166.965051109
+    },
+    {
+      "pcie_tx_KBps": 16796,
+      "pcie_rx_KBps": 132226,
+      "util_pct": 0.0,
+      "device_used_bytes": 25165824,
+      "watts": 55.29,
+      "monotonic_s": 1167.1517352865
+    },
+    {
+      "pcie_tx_KBps": 6201,
+      "pcie_rx_KBps": 292,
+      "util_pct": 0.0,
+      "device_used_bytes": 448790528,
+      "watts": 57.37,
+      "monotonic_s": 1167.341929362
+    },
+    {
+      "pcie_tx_KBps": 390,
+      "pcie_rx_KBps": 244,
+      "util_pct": 3.0,
+      "device_used_bytes": 448790528,
+      "watts": 56.17,
+      "monotonic_s": 1167.5415973725
+    },
+    {
+      "pcie_tx_KBps": 537011,
+      "pcie_rx_KBps": 4922949,
+      "util_pct": 0.0,
+      "device_used_bytes": 4603248640,
+      "watts": 57.04,
+      "monotonic_s": 1167.7424848235
+    },
+    {
+      "pcie_tx_KBps": 558007,
+      "pcie_rx_KBps": 4842724,
+      "util_pct": 25.0,
+      "device_used_bytes": 4603248640,
+      "watts": 57.04,
+      "monotonic_s": 1167.9426635945001
+    },
+    {
+      "pcie_tx_KBps": 557421,
+      "pcie_rx_KBps": 4922949,
+      "util_pct": 39.0,
+      "device_used_bytes": 4603248640,
+      "watts": 57.04,
+      "monotonic_s": 1168.142904359
+    },
+    {
+      "pcie_tx_KBps": 552392,
+      "pcie_rx_KBps": 4969921,
+      "util_pct": 39.0,
+      "device_used_bytes": 4603248640,
+      "watts": 57.04,
+      "monotonic_s": 1168.3430943580001
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 244,
+      "util_pct": 39.0,
+      "device_used_bytes": 4603248640,
+      "watts": 57.04,
+      "monotonic_s": 1168.542782481
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 292,
+      "util_pct": 34.0,
+      "device_used_bytes": 5028970496,
+      "watts": 64.11,
+      "monotonic_s": 1168.7427943505
+    },
+    {
+      "pcie_tx_KBps": 537,
+      "pcie_rx_KBps": 1123,
+      "util_pct": 7.0,
+      "device_used_bytes": 5049942016,
+      "watts": 56.49,
+      "monotonic_s": 1168.943281209
+    },
+    {
+      "pcie_tx_KBps": 68994,
+      "pcie_rx_KBps": 15185,
+      "util_pct": 1.0,
+      "device_used_bytes": 5052039168,
+      "watts": 51.79,
+      "monotonic_s": 1169.14430041
+    },
+    {
+      "pcie_tx_KBps": 921484,
+      "pcie_rx_KBps": 50927,
+      "util_pct": 11.0,
+      "device_used_bytes": 5054136320,
+      "watts": 75.33,
+      "monotonic_s": 1169.3457517729998
+    },
+    {
+      "pcie_tx_KBps": 65869,
+      "pcie_rx_KBps": 18994,
+      "util_pct": 76.0,
+      "device_used_bytes": 5054136320,
+      "watts": 146.95,
+      "monotonic_s": 1169.5454335395
+    },
+    {
+      "pcie_tx_KBps": 101318,
+      "pcie_rx_KBps": 18945,
+      "util_pct": 76.0,
+      "device_used_bytes": 5054136320,
+      "watts": 144.92,
+      "monotonic_s": 1169.7443794265
+    },
+    {
+      "pcie_tx_KBps": 90429,
+      "pcie_rx_KBps": 19042,
+      "util_pct": 78.0,
+      "device_used_bytes": 5054136320,
+      "watts": 172.54,
+      "monotonic_s": 1169.944453934
+    },
+    {
+      "pcie_tx_KBps": 101416,
+      "pcie_rx_KBps": 17431,
+      "util_pct": 79.0,
+      "device_used_bytes": 5054136320,
+      "watts": 179.87,
+      "monotonic_s": 1170.145122203
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 6054,
+      "util_pct": 79.0,
+      "device_used_bytes": 509607936,
+      "watts": 78.23,
+      "monotonic_s": 1170.352694838
+    },
+    {
+      "pcie_tx_KBps": 390,
+      "pcie_rx_KBps": 292,
+      "util_pct": 86.0,
+      "device_used_bytes": 0,
+      "watts": 69.14,
+      "monotonic_s": 1170.5435395314998
+    }
+  ],
+  "errors": []
+}

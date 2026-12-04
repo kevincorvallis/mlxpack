@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:42:58.385957+00:00",
+  "host": {
+    "os": "Linux-6.8.0-1074-gcp-x86_64-with-glibc2.35",
+    "architecture": "x86_64",
+    "logical_cpus": 12,
+    "hostname": "temporary-a100",
+    "memory_total": "MemTotal:       87518772 kB",
+    "cpu": {
+      "Model name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "Core(s) per socket": "6",
+      "Socket(s)": "1",
+      "Hypervisor vendor": "KVM",
+      "L1d cache": "192 KiB (6 instances)",
+      "L2 cache": "6 MiB (6 instances)",
+      "L3 cache": "38.5 MiB (1 instance)",
+      "NUMA node(s)": "1"
+    },
+    "available_logical_cpus": 12,
+    "nvidia_smi": "index, name, memory.total [MiB], driver_version, pci.bus_id, pcie.link.gen.max, pcie.link.width.max\n0, NVIDIA A100-SXM4-40GB, 40960 MiB, 580.178.04, 00000000:00:04.0, 4, 16"
+  },
+  "parameters": {
+    "storage_dir": "/benchmark/work",
+    "read_file": null,
+    "sections": "storage",
+    "random_only": false,
+    "throughput_only": false,
+    "file_mib": 2048,
+    "mem_mib": 256,
+    "gpu_mib": 256,
+    "seconds": 16.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "evidence/disk-trial-3.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      2.14453125,
+      3.45263671875,
+      4.32275390625
+    ],
+    "idle_pct": 100.0,
+    "top_processes_snapshot": [
+      {
+        "process": "background security agent",
+        "pcpu": 7.5
+      },
+      {
+        "process": "python3",
+        "pcpu": 2.5
+      },
+      {
+        "process": "systemd",
+        "pcpu": 0.3
+      },
+      {
+        "process": "dbus-daemon",
+        "pcpu": 0.1
+      },
+      {
+        "process": "watchdogd",
+        "pcpu": 0.0
+      }
+    ]
+  },
+  "storage": {
+    "storage": {
+      "mount": {
+        "source": "/dev/sda1",
+        "target": "/",
+        "fstype": "ext4"
+      },
+      "devices": {
+        "blockdevices": [
+          {
+            "name": "sda1",
+            "type": "part",
+            "size": 107257773568,
+            "model": null,
+            "tran": null,
+            "rota": false,
+            "children": [
+              {
+                "name": "sda",
+                "type": "disk",
+                "size": 107374182400,
+                "model": "PersistentDisk",
+                "tran": null,
+                "rota": false
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tested_directory": "/benchmark/work",
+    "source_kind": "fresh random fixture",
+    "file_bytes": 2147483648,
+    "cache_bypass": "O_DIRECT",
+    "alignment_bytes": 4096,
+    "cold_validation": "OS process read-byte counter; device, hypervisor and provider caches are unobserved",
+    "latency_method": "per-call wall time from pread entry through return to the calling thread",
+    "sequential": {
+      "burst": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 1.024035763000029,
+        "operations": 47,
+        "bytes_read": 197132288,
+        "GBps": 0.19250527679080132,
+        "IOPS": 45.89683456201585,
+        "pread_latency": null,
+        "process_storage_read_bytes": 197132288,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      "sustained": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 16.018639995000058,
+        "operations": 673,
+        "bytes_read": 2822766592,
+        "GBps": 0.1762176185294805,
+        "IOPS": 42.013554222459916,
+        "pread_latency": null,
+        "process_storage_read_bytes": 2822766592,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    },
+    "random": [
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 1,
+        "seconds": 1.0002774729998691,
+        "operations": 3206,
+        "bytes_read": 13131776,
+        "GBps": 0.013128133297471268,
+        "IOPS": 3205.1106683279463,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 3206,
+          "p50": 302,
+          "p95": 473,
+          "p99": 627
+        },
+        "process_storage_read_bytes": 13131776,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 8,
+        "seconds": 1.0027631319999273,
+        "operations": 9907,
+        "bytes_read": 40579072,
+        "GBps": 0.040467255631016705,
+        "IOPS": 9879.701081791187,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 9907,
+          "p50": 342,
+          "p95": 2434,
+          "p99": 2934
+        },
+        "process_storage_read_bytes": 40579072,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 1,
+        "seconds": 1.002331556999934,
+        "operations": 753,
+        "bytes_read": 197394432,
+        "GBps": 0.19693526620155388,
+        "IOPS": 751.2484214841991,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 753,
+          "p50": 926,
+          "p95": 2492,
+          "p99": 2756
+        },
+        "process_storage_read_bytes": 197394432,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 8,
+        "seconds": 1.0107335239999884,
+        "operations": 683,
+        "bytes_read": 179044352,
+        "GBps": 0.17714298353479965,
+        "IOPS": 675.7468549148547,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 683,
+          "p50": 11916,
+          "p95": 12750,
+          "p99": 13697
+        },
+        "process_storage_read_bytes": 179044352,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 1,
+        "seconds": 1.0011264090001077,
+        "operations": 64,
+        "bytes_read": 176947200,
+        "GBps": 0.17674810933888865,
+        "IOPS": 63.92799093565127,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 64,
+          "p50": 15660,
+          "p95": 15960,
+          "p99": 16025
+        },
+        "process_storage_read_bytes": 176947200,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 8,
+        "seconds": 1.1157968740001252,
+        "operations": 73,
+        "bytes_read": 201830400,
+        "GBps": 0.1808845361579471,
+        "IOPS": 65.42409438583157,
+        "pread_latency": {
+          "unit": "microseconds",
+          "rounding": "up to 1 us",
+          "samples": 73,
+          "p50": 125440,
+          "p95": 125806,
+          "p99": 126039
+        },
+        "process_storage_read_bytes": 201830400,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    ],
+    "status": "measured"
+  }
+}

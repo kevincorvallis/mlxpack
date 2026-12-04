@@ -34,7 +34,7 @@ For ~100 GiB models, buying 128 GB unified RAM beats 36 GB plus a Thunderbolt 5 
 
 ![Hardware economics: Thunderbolt 5 SSD streaming vs. buying Apple unified RAM](docs/cost-performance.png)
 
-[Benchmark protocol and raw results](docs/benchmarks.md) · [Thunderbolt 5 write-up](docs/thunderbolt5-moe-streaming.md)
+[Benchmark protocol and raw results](docs/benchmarks.md) · [Thunderbolt 5 write-up](docs/thunderbolt5-moe-streaming.md) · [Metal and CUDA study](docs/systems-study.md)
 
 ## Quick start
 

@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import resource
 import sys
 import time
 from pathlib import Path
@@ -165,10 +166,13 @@ def main() -> int:
                 resize_pools(pools, room)
             if drafter is not None:
                 ad.reset_drafter()
+            # Time synchronized prompt forwards separately from loading and pool setup.
+            prefill_start = time.perf_counter()
             _, first, hidden = prefill_prompt(
                 model, cache, ids, sizes,
                 adapter=ad if drafter is not None else None,
                 eval_last=True)
+            prefill_end = time.perf_counter()
             if pre < budget:
                 resize_pools(pools, budget)
 
@@ -178,11 +182,21 @@ def main() -> int:
             for p in pools.values():
                 p.reset_stats()
             reader.reset_stats()
+            reader.track_pack_reads = bool(args.report_json)
+
+            delivered = []
+            first_visible = None
 
             def emit(t: int) -> None:
+                nonlocal first_visible
                 if t not in eos:
                     detok.add_token(t)
                     print(detok.last_segment, end="", flush=True)
+                    if args.report_json:
+                        now = time.perf_counter()
+                        delivered.append(now)
+                        if first_visible is None and detok.last_segment:
+                            first_visible = now
 
             disk_before = process_disk_read_bytes() if args.report_json else None
             decode_start = time.perf_counter()
@@ -219,7 +233,9 @@ def main() -> int:
                     y = nxt
             n = len([t for t in out if t not in eos])
             detok.finalize()
-            print(detok.last_segment)
+            print(detok.last_segment, flush=True)
+            if args.report_json and first_visible is None and detok.last_segment:
+                first_visible = time.perf_counter()
             dt = time.perf_counter() - decode_start
 
         st = aggregate_stats(pools)
@@ -243,14 +259,38 @@ def main() -> int:
                   + " ---")
         if args.report_json:
             disk_after = process_disk_read_bytes()
+            # A supervising launcher can include interpreter startup and import time.
+            # perf_counter uses the same clock in processes on the same host.
+            launch = os.environ.get("STREAMLX_LAUNCH_PERF_COUNTER")
+            origin = float(launch) if launch is not None else None
+            if origin is not None and not 0 < origin <= run_start:
+                raise ValueError("launcher timestamp must precede generation")
+            peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            rss_bytes = (peak_rss if sys.platform == "darwin" else
+                         peak_rss * 1024 if sys.platform.startswith("linux") else None)
             report = {
                 "model": str(Path(args.model).resolve()),
                 "expert_pack": str(reader.expert_pack.path) if reader.expert_pack else None,
                 "prompt_tokens": len(ids), "token_ids": [int(t) for t in out],
                 "text": detok.text, "completion_tokens": n,
+                "prompt_token_ids": [int(t) for t in ids],
+                "prefill_forward_seconds": prefill_end - prefill_start,
+                "prefill_tokens_per_second": len(ids) / (prefill_end - prefill_start),
+                "token_emission_offsets_from_model_start_s": [t - run_start for t in delivered],
+                "launch_to_first_token_seconds": (delivered[0] - origin
+                                                  if delivered and origin is not None else None),
+                "launch_to_first_visible_seconds": (first_visible - origin
+                                                    if first_visible is not None and origin is not None else None),
+                "peak_process_rss_bytes": rss_bytes,
+                "draft_head_loaded": drafter is not None,
+                "draft_steps": dec.stats() if dec is not None else None,
                 "load_and_prefill_seconds": decode_start - run_start,
                 "decode_seconds": dt, "tokens_per_second": n / dt,
                 "decode_reads": reader.reads, "decode_bytes": reader.bytes_read,
+                "decode_pack_requested_bytes": reader.pack_bytes_requested,
+                "decode_pack_reads": reader.pack_reads_requested,
+                "decode_shard_requested_bytes": reader.bytes_read - reader.pack_bytes_requested,
+                "decode_shard_reads": reader.reads - reader.pack_reads_requested,
                 "decode_fetch_seconds": st["fetch_s"],
                 "decode_hits": st["hits"], "decode_misses": st["misses"],
                 "darwin_process_disk_read_bytes": disk_after,

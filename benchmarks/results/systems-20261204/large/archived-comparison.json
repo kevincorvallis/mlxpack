@@ -1,0 +1,14 @@
+{
+  "qwen-envoy": {
+    "archive_filename": "decode-layouts-cold.json",
+    "archive_revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+    "archive_trials": 18,
+    "matching_token_ids_and_text": 18
+  },
+  "deepseek-envoy": {
+    "archive_filename": "decode-deepseek-cold.json",
+    "archive_revision": null,
+    "archive_trials": 4,
+    "matching_token_ids_and_text": 4
+  }
+}

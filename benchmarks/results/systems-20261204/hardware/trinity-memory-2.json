@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:17:27.816021+00:00",
+  "host": {
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 14,
+    "hostname": "trinity",
+    "machdep.cpu.brand_string": "Apple M4 Max",
+    "hw.memsize": "38654705664",
+    "hw.physicalcpu": "14",
+    "hw.model": "Mac16,9",
+    "gpus": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "sppci_cores": "32"
+      }
+    ]
+  },
+  "parameters": {
+    "storage_dir": null,
+    "read_file": null,
+    "sections": "cpu,gpu",
+    "file_mib": 1024,
+    "mem_mib": 512,
+    "gpu_mib": 512,
+    "seconds": 3.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "trinity-memory-2.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      12.96826171875,
+      10.63037109375,
+      9.26318359375
+    ],
+    "cpu_sample": "CPU usage: 8.82% user, 17.25% sys, 73.92% idle ",
+    "top_processes_snapshot": [
+      {
+        "process": "find",
+        "pcpu": 71.2
+      },
+      {
+        "process": "du",
+        "pcpu": 49.6
+      },
+      {
+        "process": "Anki",
+        "pcpu": 23.4
+      },
+      {
+        "process": "WindowServer",
+        "pcpu": 20.5
+      },
+      {
+        "process": "Stats",
+        "pcpu": 10.8
+      }
+    ]
+  },
+  "cpu": {
+    "method": "libc memmove, disjoint ranges; source and destination each have buffer_bytes",
+    "buffer_bytes": 536870912,
+    "runs": [
+      {
+        "workers": 1,
+        "bytes_copied": 191662915584,
+        "seconds": 3.002956834010547,
+        "payload_GBps": 63.824732148423166,
+        "logical_read_plus_write_GBps": 127.64946429684633
+      },
+      {
+        "workers": 8,
+        "bytes_copied": 428355878912,
+        "seconds": 3.002415499999188,
+        "payload_GBps": 142.67041950460083,
+        "logical_read_plus_write_GBps": 285.34083900920166
+      }
+    ],
+    "status": "measured"
+  },
+  "gpu": {
+    "method": "Metal blit between shared buffers with command completion per copy",
+    "unified_memory": true,
+    "device": "Apple M4 Max",
+    "runs": {
+      "device_to_device": {
+        "seconds": 3.003283124999143,
+        "payload_GBps": 141.04269625532586,
+        "copies": 789,
+        "logical_read_plus_write_GBps": 282.08539251065173
+      }
+    },
+    "buffer_bytes": 536870912,
+    "status": "measured"
+  }
+}

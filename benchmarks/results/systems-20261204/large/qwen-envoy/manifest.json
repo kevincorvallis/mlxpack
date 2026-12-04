@@ -1,0 +1,55 @@
+{
+  "model": "d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp",
+  "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+  "shard_bytes": 106275548677,
+  "pack_layout": "compact-v3",
+  "pack_bytes": 7549747200,
+  "pack_manifest_sha256": "b30338355af28968d3e46321ba3e1e89353a74be05daf1bb2a0f578a3533f7ff",
+  "shards_volume": {
+    "VolumeName": "OWC Envoy Ultra",
+    "Internal": false,
+    "BusProtocol": "PCI-Express",
+    "FilesystemType": "apfs"
+  },
+  "pack_volume": {
+    "VolumeName": "OWC Envoy Ultra",
+    "Internal": false,
+    "BusProtocol": "PCI-Express",
+    "FilesystemType": "apfs"
+  },
+  "on_same_volume": true,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "mlx": "0.32.5",
+  "mlx_lm": "0.32.2",
+  "mlx_vlm": "0.7.12",
+  "runner_sha256": {
+    "benchmarks/systems/large.py": "bd9899b8d894218b20ba3d04c4755d0e1502c25ab7999cd578f7ed8fb92fe98a",
+    "benchmarks/systems/telemetry.py": "4cd7c626298e45a094a26330c0af8b437d87b601a3f39775fd23f7b888dce0d8",
+    "benchmarks/compare_pack.py": "7e367128f27331620d55da4a0ad15e3fbc9e9c4bc49885a53166442b223d617a",
+    "streamlx/generate.py": "17d8c5de52bb55f0239cd91cf5ba7526984491e59e3ff27024dfa39552611506",
+    "streamlx/reader.py": "97fb65df92143ac99eff0a403d98e17d8dd7074d8d91bebe963e5686964259c9"
+  },
+  "cmd_settings": [
+    "--prompt",
+    "Write a Python function that returns the first duplicate in a list. Include one test.",
+    "--max-tokens",
+    "48",
+    "--budget-gib",
+    "8",
+    "--draft-head",
+    "none",
+    "--chat-template-args",
+    "{\"enable_thinking\":false}"
+  ],
+  "batch": 1,
+  "sampling": "greedy",
+  "pairs": 3,
+  "timing": "Fresh process per request. TTFT includes interpreter and checkpoint loading. Prefill times synchronized prompt chunk forwards, excluding model loading, pool setup and first-token selection. ITL uses non-EOS token dispatch after detokenizer stdout flush.",
+  "cache": "Cold uses file-scoped MS_INVALIDATE, verified with mincore before spawn. Each primed run follows its cold process on the same prompt; its file-page residency is measured. Engine state resets in every process.",
+  "read_scopes": "Expert spans count requested bytes after merging. macOS rusage is process-attributed disk I/O across all files. It cannot distinguish physical reads by storage device.",
+  "rss": "Lifetime process high-water resident bytes. MLX peak counts allocator bytes; shared memory makes adding these peaks invalid.",
+  "energy": "Trapezoidal integral of macOS SMC PSTR whole-system watts from installed Stats, where available. Includes other workloads. macOS GPU-only energy unavailable.",
+  "unavailable": {
+    "pcie_host_to_gpu_bytes": "M4 Max has unified memory"
+  }
+}

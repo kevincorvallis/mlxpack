@@ -1,0 +1,48 @@
+{
+  "a100": {
+    "zone": "us-central1-f",
+    "shape": "a2-highgpu-1g",
+    "accelerator": {
+      "name": "NVIDIA A100-SXM4-40GB",
+      "driver_version": "580.178.04",
+      "memory.total [MiB]": "40960 MiB",
+      "compute_cap": "8.0",
+      "pcie.link.gen.max": "4",
+      "pcie.link.width.max": "16"
+    },
+    "initial_compute_processes": [],
+    "initial_df_h": {
+      "filesystem": "/dev/root",
+      "size": "97G",
+      "used": "18G",
+      "available": "80G",
+      "used_pct": "19%",
+      "mount": "/"
+    },
+    "disk_type": "pd-balanced",
+    "provisioned_GiB": 100
+  },
+  "l4": {
+    "zone": "us-central1-c",
+    "shape": "g2-standard-16",
+    "accelerator": {
+      "name": "NVIDIA L4",
+      "driver_version": "580.178.04",
+      "memory.total [MiB]": "23034 MiB",
+      "compute_cap": "8.9",
+      "pcie.link.gen.max": "3",
+      "pcie.link.width.max": "16"
+    },
+    "initial_compute_processes": [],
+    "initial_df_h": {
+      "filesystem": "/dev/root",
+      "size": "97G",
+      "used": "18G",
+      "available": "80G",
+      "used_pct": "19%",
+      "mount": "/"
+    },
+    "disk_type": "pd-balanced",
+    "provisioned_GiB": 100
+  }
+}

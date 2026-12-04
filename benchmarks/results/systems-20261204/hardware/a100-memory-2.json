@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:41:37.261005+00:00",
+  "host": {
+    "os": "Linux-6.8.0-1074-gcp-x86_64-with-glibc2.35",
+    "architecture": "x86_64",
+    "logical_cpus": 12,
+    "hostname": "temporary-a100",
+    "memory_total": "MemTotal:       87518772 kB",
+    "cpu": {
+      "Model name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "Core(s) per socket": "6",
+      "Socket(s)": "1",
+      "Hypervisor vendor": "KVM",
+      "L1d cache": "192 KiB (6 instances)",
+      "L2 cache": "6 MiB (6 instances)",
+      "L3 cache": "38.5 MiB (1 instance)",
+      "NUMA node(s)": "1"
+    },
+    "available_logical_cpus": 12,
+    "nvidia_smi": "index, name, memory.total [MiB], driver_version, pci.bus_id, pcie.link.gen.max, pcie.link.width.max\n0, NVIDIA A100-SXM4-40GB, 40960 MiB, 580.178.04, 00000000:00:04.0, 4, 16"
+  },
+  "parameters": {
+    "storage_dir": "/benchmark",
+    "read_file": null,
+    "sections": "cpu,gpu",
+    "random_only": false,
+    "throughput_only": false,
+    "file_mib": 1024,
+    "mem_mib": 512,
+    "gpu_mib": 512,
+    "seconds": 3.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "evidence/compute-trial-2.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      2.02734375,
+      3.919921875,
+      4.54296875
+    ],
+    "idle_pct": 99.83,
+    "top_processes_snapshot": [
+      {
+        "process": "background security agent",
+        "pcpu": 7.9
+      },
+      {
+        "process": "python3",
+        "pcpu": 6.0
+      },
+      {
+        "process": "systemd",
+        "pcpu": 0.4
+      },
+      {
+        "process": "nvidia-persiste",
+        "pcpu": 0.1
+      },
+      {
+        "process": "dbus-daemon",
+        "pcpu": 0.1
+      }
+    ]
+  },
+  "cpu": {
+    "method": "libc memmove, disjoint ranges; source and destination each have buffer_bytes",
+    "buffer_bytes": 536870912,
+    "runs": [
+      {
+        "workers": 1,
+        "bytes_copied": 16106127360,
+        "seconds": 3.078620512999805,
+        "payload_GBps": 5.231605289443811,
+        "logical_read_plus_write_GBps": 10.463210578887622
+      },
+      {
+        "workers": 8,
+        "bytes_copied": 94690607104,
+        "seconds": 3.0193984439999895,
+        "payload_GBps": 31.360752434699318,
+        "logical_read_plus_write_GBps": 62.721504869398636
+      }
+    ],
+    "status": "measured"
+  },
+  "gpu": {
+    "method": "CUDA memcpy async with synchronization per copy; pinned host memory",
+    "device": "NVIDIA A100-SXM4-40GB",
+    "buffer_bytes": 536870912,
+    "runs": {
+      "device_to_device": {
+        "payload_GBps": 677.991832187179,
+        "seconds": 3.0003368609998233,
+        "copies": 3789,
+        "logical_read_plus_write_GBps": 1355.983664374358
+      },
+      "host_to_device": {
+        "payload_GBps": 12.35040398244423,
+        "seconds": 3.0428934870001285,
+        "copies": 70
+      },
+      "device_to_host": {
+        "payload_GBps": 13.193642345885205,
+        "seconds": 3.011181177000026,
+        "copies": 74
+      }
+    },
+    "status": "measured"
+  }
+}

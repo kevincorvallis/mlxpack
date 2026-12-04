@@ -1,6 +1,8 @@
 """The JSON report of `streamlx generate`, run on the toy checkpoint."""
 import io
 import json
+import os
+import time
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import unittest
@@ -47,12 +49,27 @@ class GenerateReport(unittest.TestCase):
                 "--max-tokens", "6", "--draft-head", "none", "--report-json", str(report)]
         sess = StreamingSession(model=model, tokenizer=_Tokenizer(), pools=pools,
                                 reader=reader, drafter=None, adapter=None, draft_k=0)
-        with mock.patch("sys.argv", argv), \
+        with mock.patch.dict(os.environ, {"STREAMLX_LAUNCH_PERF_COUNTER": str(time.perf_counter())}), \
+                mock.patch.object(generate, "process_disk_read_bytes", return_value=None), \
+                mock.patch("sys.argv", argv), \
                 mock.patch.object(generate, "load_session", return_value=sess), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(generate.main(), 0)
         record = json.loads(report.read_text())
         stats = aggregate_stats(pools)
+        offsets = record["token_emission_offsets_from_model_start_s"]
+        self.assertEqual(len(offsets), 6)
+        self.assertIsNone(record["darwin_decode_disk_read_bytes"])
+        self.assertEqual(record["decode_pack_reads"], 0)
+        self.assertEqual(record["decode_bytes"], record["decode_shard_requested_bytes"])
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertEqual(record["prompt_token_ids"], list(toy.prompt()))
+        self.assertGreaterEqual(record["launch_to_first_token_seconds"], offsets[0])
+        self.assertIsNone(record["launch_to_first_visible_seconds"])
+        self.assertGreater(record["peak_process_rss_bytes"], 0)
+        self.assertGreaterEqual(offsets[0], record["prefill_forward_seconds"])
+        self.assertAlmostEqual(record["prefill_tokens_per_second"] * record["prefill_forward_seconds"],
+                               record["prompt_tokens"])
         self.assertGreater(stats["misses"], 0)
         self.assertEqual(record["decode_misses"], stats["misses"])
         self.assertEqual(record["decode_hits"], stats["hits"])
