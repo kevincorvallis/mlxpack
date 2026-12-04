@@ -1,0 +1,99 @@
+{
+  "chip": "Apple M4 Max",
+  "macos": "27.0.1",
+  "method": "6-thread random os.preadv with F_NOCACHE=1 and F_RDAHEAD=0 after msync(MS_INVALIDATE) verified 0.00 GB cached via mincore; 4 KiB-aligned random offsets",
+  "drives": {
+    "internal_500gb": {
+      "device": "APPLE SSD AP0512Z (500 GB, Apple Fabric)",
+      "span_gib": 2.0,
+      "blocks_kib_to_gb_s": {
+        "50": {
+          "gb_s": 1.18,
+          "us_per_read": 43.4
+        },
+        "128": {
+          "gb_s": 3.29,
+          "us_per_read": 39.8
+        },
+        "300": {
+          "gb_s": 5.37,
+          "us_per_read": 57.2
+        },
+        "360": {
+          "gb_s": 5.81,
+          "us_per_read": 63.5
+        },
+        "512": {
+          "gb_s": 6.22,
+          "us_per_read": 84.3
+        },
+        "800": {
+          "gb_s": 5.99,
+          "us_per_read": 136.8
+        },
+        "1024": {
+          "gb_s": 6.19,
+          "us_per_read": 169.4
+        },
+        "2048": {
+          "gb_s": 6.47,
+          "us_per_read": 324.1
+        },
+        "2700": {
+          "gb_s": 6.47,
+          "us_per_read": 427.6
+        },
+        "4096": {
+          "gb_s": 6.3,
+          "us_per_read": 666.0
+        }
+      }
+    },
+    "tb5_envoy_ultra_4tb": {
+      "device": "OWC Aura Ultra IV 4TB (80 Gb/s Thunderbolt 5 / USB4 v2, PCIe 4.0 x4)",
+      "span_gib": 63.28,
+      "blocks_kib_to_gb_s": {
+        "50": {
+          "gb_s": 1.59,
+          "us_per_read": 32.2
+        },
+        "128": {
+          "gb_s": 4.49,
+          "us_per_read": 29.2
+        },
+        "300": {
+          "gb_s": 5.83,
+          "us_per_read": 52.7
+        },
+        "360": {
+          "gb_s": 6.1,
+          "us_per_read": 60.5
+        },
+        "512": {
+          "gb_s": 6.2,
+          "us_per_read": 84.6
+        },
+        "800": {
+          "gb_s": 6.24,
+          "us_per_read": 131.4
+        },
+        "1024": {
+          "gb_s": 6.06,
+          "us_per_read": 173.2
+        },
+        "2048": {
+          "gb_s": 6.3,
+          "us_per_read": 332.8
+        },
+        "2700": {
+          "gb_s": 6.29,
+          "us_per_read": 439.6
+        },
+        "4096": {
+          "gb_s": 6.29,
+          "us_per_read": 666.5
+        }
+      }
+    }
+  }
+}

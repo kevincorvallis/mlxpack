@@ -1,6 +1,6 @@
 # Benchmark protocol
 
-The test machine was a 36 GiB Mac Studio with an M4 Max and an external OWC Envoy Ultra. It ran macOS 27.0.1, MLX 0.32.5, and MLX-LM 0.32.2. All 21 source shards reported the same revision. Together they held 106,275,548,677 bytes. [Hardware and source hashes](../benchmarks/results/environment.json) [Pinned Qwen3.8-Flash-Next checkpoint](https://huggingface.co/d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp/tree/0b047d1542f6778de69baa70c9663c9c99838832)
+The test machine was a 36 GiB M4 Max Mac Studio (500 GB internal SSD) with an external 4 TB OWC Envoy Ultra SSD. The Envoy Ultra connected over an 80 Gb/s Thunderbolt 5 link (USB4 v2, PCIe 4.0 x4 at 16.0 GT/s, OWC Aura Ultra IV 4TB). The machine ran macOS 27.0.1, MLX 0.32.5, and MLX-LM 0.32.2. All 21 Qwen source shards reported the same revision. Together they held 106,275,548,677 bytes. [Hardware and source hashes](../benchmarks/results/environment.json) [Pinned Qwen3.8-Flash-Next checkpoint](https://huggingface.co/d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp/tree/0b047d1542f6778de69baa70c9663c9c99838832)
 
 ## Generation
 
@@ -17,6 +17,54 @@ The comparison covered all six orders of stock, compact, and full. Each layout r
 Each group of three included all layouts. Compact beat stock in 6 of six groups. Full beat stock in 6 of six groups. The compact pack used one ninth of the full pack’s extra disk space. Their throughput ranges overlapped across the six groups.
 
 Read calls count the reader’s requests to the operating system during decode. Requested bytes include any gaps within a combined read. The macOS process counter measures disk traffic attributed to the process. It can include files outside the checkpoint. Peak MLX allocations exclude other process memory. The generation timer includes the first token in its numerator although prompt processing already selected it.
+
+### Cold file cache (`--evict-file-cache`)
+
+On macOS, a read with `F_NOCACHE` still hits the file cache when another read left the page resident. To isolate SSD reads from cross-run cache warmth, `benchmarks/compare_pack.py --evict-file-cache` drops all 21 shards and both packs with `msync(MS_INVALIDATE)` before every run. It verifies 0.00 GB resident with `mincore`. Each run also records synchronous decode read wait (`decode_fetch_seconds`) and pool hits and misses.
+
+This second 18-run test repeated all six permutations on the same Mac and prompt. It used a version 3 compact pack and the existing version 1 full pack. Every run started with 0.00 GB cached and produced the same 48 token IDs and text. [Cold-cache three-layout measurements](../benchmarks/results/decode-layouts-cold.json)
+
+| Layout | Added GiB | Tokens/s | Read wait | Effective TB5 rate | Read calls | Requested GB | Process disk GB during decode | Whole command |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0.00 | 7.46 | 3.91 s | 3.94 GB/s | 49,833 | 15.43 | 15.46 | 13.29 s |
+| Compact | 7.03 | 8.20 | 3.22 s | 4.81 GB/s | 22,247 | 15.50 | 15.04 | 12.50 s |
+| Full | 63.28 | 8.11 | 3.39 s | 4.58 GB/s | 5,614 | 15.49 | 15.53 | 13.57 s |
+
+Compact cut read wait by 17.7% (3.06–3.31 s vs 3.79–3.99 s for stock). It beat stock in 6 of 6 groups on read wait and 5 of 6 on tokens/s. Full cut read wait by 13.5% (3.27–3.48 s) and beat stock in 6 of 6 groups on both metrics. Compact also beat full on read wait in 6 of 6 groups.
+
+Single-piece 800 KiB weight reads go straight into pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch. Compact keeps weight reads zero-copy and shares shard pages warmed during prefill. It coalesces only the six small 50 KiB scale and bias rows into one 300 KiB read.
+
+### Longer decode and a second model family (cold cache)
+
+Two additional cold-cache tests checked whether the gain holds over longer responses and across a second MoE architecture with larger scale and bias rows. Both ran with `--evict-file-cache` in balanced `stock, compact, compact, stock` order. Every run started at 0.00 GB cached and matched every output token and text.
+
+![Cold-cache read wait reduction and decode throughput gain across Qwen3.8 and DeepSeek-V4.1](cross-model-benchmark.png)
+
+| Workload | Budget | Added GiB | Stock tok/s | Compact tok/s | Stock read wait | Compact read wait | Effective TB5 rate | Read calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.8 (99 GiB, 154 tok, 57 GB read) | 8 GiB | 7.03 | 6.23 | 7.20 (+15.6%) | 15.22 s | 11.95 s (-21.5%) | 3.74 → 4.78 GB/s | 183,706 → 82,104 |
+| DeepSeek-V4.1 (319 GiB, 24 tok, 45 GB read) | 4 GiB | 31.64 | 1.89 | 2.17 (+14.7%) | 8.71 s | 7.81 s (-10.4%) | 5.16 → 5.76 GB/s | 30,791 → 13,794 |
+
+On the 154-token Qwen3.8 answer (the prompt reached EOS at 154 tokens), compact beat stock on every run with zero overlap. Whole-command wall time dropped 12.0% (32.00 to 28.15 seconds). [Qwen 154-token cold measurements](../benchmarks/results/decode-qwen-154tok-cold.json)
+
+The second test used the 319.18 GiB `DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp` checkpoint (53 shards: 9.91 GiB trunk, 114.75 GiB SSD Engram, 187.03 GiB SSD experts). Each scale or bias row is 360 KiB, 7.2 times larger than Qwen's 50 KiB. Building the 31.64 GiB version 3 compact pack took 21.00 seconds (versus 185.62 GiB for a full pack). Compact beat stock on every run on both decode speed (2.14–2.19 vs 1.73–2.05 tok/s) and read wait (7.79–7.83 vs 8.16–9.27 seconds). Peak MLX memory stayed flat at 16.07 GB across all four runs. [DeepSeek-V4.1 cold measurements](../benchmarks/results/decode-deepseek-cold.json)
+
+### Unified RAM vs. Internal Apple SSD vs. Thunderbolt 5 SSD
+
+A controlled 3-tier test ran `mlx-community/Qwen3-30B-A3B-4bit` (16.01 GiB, 48 layers, 128 experts, 4-bit affine) across unified RAM, the internal SSD (`AP0512Z`), and Thunderbolt 5. Every SSD run used `--budget-gib 2` (~13% of experts resident) and evicted shards and packs before starting (`0.00 GB` via `mincore`). Drives ran interleaved across 12 cold runs. The 1.69 GiB version 3 compact pack built in 1.37 seconds on Thunderbolt 5 and opened after `shutil.copytree` onto the internal SSD volume. All runs across all three tiers produced identical 128-token outputs. [Three-tier measurements](../benchmarks/results/tier-compare-qwen30b-cold.json)
+
+![Unified RAM vs Internal Apple SSD vs Thunderbolt 5 SSD on one M4 Max](storage-tiers-benchmark.png)
+
+| Tier & layout (128 tokens) | Peak MLX | Decode speed | Cold read wait | Effective SSD rate | Read calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Unified RAM (`streamlx all_held`, warm) | 17.2 GB | 108.1 tok/s | 0.00 s | — | 0 |
+| Unified RAM (stock `mlx-lm`, warm) | 17.3 GB | 104.1 tok/s | 0.00 s | — | 0 |
+| External TB5 SSD · compact v3 | 3.36 GB | 6.10 tok/s | 10.06 s | 5.60 GB/s | 82,752 |
+| External TB5 SSD · stock | 3.36 GB | 5.38 tok/s | 12.83 s | 4.38 GB/s | 185,185 |
+| Internal Apple SSD (500 GB) · compact v3 | 3.36 GB | 5.08 tok/s | 13.78 s | 4.07 GB/s | 82,390 |
+| Internal Apple SSD (500 GB) · stock | 3.36 GB | 4.52 tok/s | 17.14 s | 3.21 GB/s | 181,363 |
+
+A 6-thread cold `F_NOCACHE` `preadv` sweep (50 KiB to 4 MiB, 4 KiB-aligned random offsets) confirmed why Thunderbolt 5 beat the internal SSD. At 50 KiB, the internal SSD dropped to 1.18 GB/s and Thunderbolt 5 dropped to 1.59 GB/s (+35%). At 300 KiB, they jumped to 5.37 and 5.83 GB/s. Both plateaued near 6.3 GB/s from 1 to 4 MiB. [Block-size sweep measurements](../benchmarks/results/ssd-block-sweep.json)
 
 ## Served coding requests
 
@@ -41,6 +89,9 @@ Create both packs from the same local checkpoint. Choose new directories with en
 streamlx pack "$model" --layout compact --output "$compact"
 streamlx pack "$model" --layout full --output "$full"
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --out bench-runs/layouts
+python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --evict-file-cache --out bench-runs/layouts-cold
+python benchmarks/compare_pack.py "$model" "$compact" --tokens 256 --evict-file-cache --out bench-runs/qwen-long-cold
+python benchmarks/compare_pack.py "$deepseek_model" "$deepseek_compact" --budget-gib 4 --tokens 24 --evict-file-cache --out bench-runs/deepseek-cold
 ```
 
 For the served comparison, check out upstream commit `4d5b997a1a45057ee24b725ef5474c2329779575`. Pass that checkout to the runner.
@@ -75,4 +126,4 @@ python benchmarks/http/benchmark_release.py --source . --model "$model" --pack "
 
 ## Verification
 
-The release source passed 94 of 110 tests on the M4 Max GPU. The suite skipped 16 tests for Inkling variants unavailable in the installed MLX-LM build. All 17 pack-specific tests passed. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.
+The suite passed 114 of 130 tests on the M4 Max GPU. It skipped 16 tests for Inkling variants unavailable in the installed MLX-LM build. All 27 pack tests, 9 macOS file-cache benchmark tests, and the generation report test passed. On the 99 GiB Qwen checkpoint, a version 3 compact pack built in 6.88 seconds and passed SHA-256 verification in 3.51 seconds. That pack opened after `chmod` and after `shutil.copytree` to a new inode. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.
