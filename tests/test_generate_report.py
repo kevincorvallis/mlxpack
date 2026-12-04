@@ -11,6 +11,7 @@ from unittest import mock
 import toy
 from streamlx import generate
 from streamlx.integrate import aggregate_stats
+from streamlx.session import StreamingSession
 
 
 class _Detokenizer:
@@ -46,11 +47,12 @@ class GenerateReport(unittest.TestCase):
         budget = 8 * sum(pool.expert_bytes for pool in pools.values()) / 2**30
         argv = ["generate", "--model", ck.dir, "--budget-gib", repr(budget), "--raw",
                 "--max-tokens", "6", "--draft-head", "none", "--report-json", str(report)]
-        loaded = (model, _Tokenizer(), pools, reader)
+        sess = StreamingSession(model=model, tokenizer=_Tokenizer(), pools=pools,
+                                reader=reader, drafter=None, adapter=None, draft_k=0)
         with mock.patch.dict(os.environ, {"STREAMLX_LAUNCH_PERF_COUNTER": str(time.perf_counter())}), \
                 mock.patch.object(generate, "process_disk_read_bytes", return_value=None), \
                 mock.patch("sys.argv", argv), \
-                mock.patch.object(generate, "load_streaming_model", return_value=loaded), \
+                mock.patch.object(generate, "load_session", return_value=sess), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             self.assertEqual(generate.main(), 0)
         record = json.loads(report.read_text())

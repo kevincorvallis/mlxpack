@@ -18,7 +18,7 @@ Here is the honest summary from measuring three MoE models (16 GiB, 99 GiB, and 
 
 Dense models read every weight on every token. Streaming a 100 GB dense model off a 6 GB/s SSD stalls around 0.06 tok/s. Sparse MoE models only route each token through a small subset of experts. Most of the model stays cold on disk while the shared trunk, attention layers, and a small pool of hot experts live in unified memory.
 
-Ian Hubbard's MIT-licensed [Streamlx](https://github.com/srcterm/streamlx) provides the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. [mlxpack](https://github.com/kevincorvallis/mlxpack) builds on upstream commit `4d5b997` and keeps that baseline pinned so all cold-cache receipts stay comparable. Upstream has since merged [PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24), and [PR #25](https://github.com/srcterm/streamlx/pull/25). The runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
+Ian Hubbard's MIT-licensed [Streamlx](https://github.com/srcterm/streamlx) provides the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. [mlxpack](https://github.com/kevincorvallis/mlxpack) now tracks upstream commit `49aa03b` (including [PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24), and [PR #25](https://github.com/srcterm/streamlx/pull/25)). The recorded cold-cache receipts in `benchmarks/results/` ran on upstream baseline `4d5b997`. The runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
 
 Two numbers govern whether a model feels interactive over Thunderbolt 5: **bytes missed per token** and **sustained SSD read throughput**.
 
@@ -49,7 +49,7 @@ For SSD streaming, I set `--budget-gib 2` (~13% of experts resident, matching Qw
 
 Two things stand out. First, SSD streaming does not compete with unified RAM on speed (108.1 vs 6.10 tok/s). That gap reflects 410 GB/s RAM vs 5.6 GB/s over SSD, along with per-layer syncs on the host. The unified RAM row uses four warm steady-state runs after one warmup to skip cold Metal JIT and GPU clock ramp. Fresh-process cold resident runs (36.7 tok/s median) remain in `tier-compare-qwen30b-cold.json`. Second, the external 4 TB Thunderbolt 5 SSD beat the 500 GB internal Apple SSD by **+19% to +20%** on both layouts.
 
-A raw 6-thread cold `F_NOCACHE` `preadv` sweep across 50 KiB to 4 MiB explains why. The sweep read a 2 GiB span on the internal SSD and a 63.28 GiB span on the TB5 SSD. Both drives fall off a 4x to 5x cliff at 50 KiB. The TB5 drive beat the internal SSD by **+35%** at 50 to 128 KiB (1.59 vs 1.18 GB/s), despite a 31x wider span. Both plateau near 6.3 GB/s at 2 to 4 MiB. Compact packing boosted both drives by +12% to +13%. The same v3 compact pack copied from TB5 onto the internal SSD opened with zero rebuild.
+A raw 6-thread cold `F_NOCACHE` `preadv` sweep across 50 KiB to 4 MiB explains why. The sweep read a 2 GiB span on the internal SSD and a 63.28 GiB span on the TB5 SSD. Right-panel markers show Qwen3.8 row sizes (50, 300, and 800 KiB); Qwen3-30B sits right beside them at 48, 288, and 768 KiB. Both drives fall off a 4x to 5x cliff at 50 KiB. The TB5 drive beat the internal SSD by **+35%** at 50 to 128 KiB (1.59 vs 1.18 GB/s), despite a 31x wider span. Both plateau near 6.3 GB/s at 2 to 4 MiB. Compact packing boosted both drives by +12% to +13%. The same v3 compact pack copied from TB5 onto the internal SSD opened with zero rebuild.
 
 ## The storage twist: why 7 GiB beats 63 GiB on read wait and disk space
 
@@ -102,7 +102,7 @@ Does streaming off a Thunderbolt 5 SSD beat buying unified RAM on price-performa
 | 512 GB Mac Studio (M3 Ultra launch, discontinued Mar 2026) | $9,499 | Fits in RAM | — | 20.2 tok/s *(cited oMLX plain; 32 MTP)* | 2.13 |
 | 512 GB Mac Studio (M5 Ultra, Apple Store, Oct 2026) | $22,299 | Fits in RAM | — | 49.6 tok/s *(cited oMLX plain)* | 2.22 |
 
-*Apple US list: $1,999 M4 Max launch, $2,499 M5 Max base (36 GB / 512 GB), $5,399 M5 Max (128 GB / 1 TB). M5 Ultra 512 GB is $22,299. OWC direct: $1,149 for 4 TB Envoy Ultra ($699 for 2 TB). Unified-RAM rows cite public MLX community runs (different prompts and engines) for order-of-magnitude economics.*
+*Apple US list: $1,999 M4 Max launch, $2,499 M5 Max base (36 GB / 512 GB), $5,399 M5 Max (128 GB / 1 TB). M5 Ultra 512 GB is $22,299. OWC direct: $1,149 for 4 TB Envoy Ultra ($699 for 2 TB). Unified-RAM rows are rough estimates from external MLX and oMLX community reports on other prompts and engines, not measurements from our harness.*
 
 The takeaway is blunt:
 
@@ -118,8 +118,9 @@ A few limits to keep in mind:
 
 - All local runs used one 36 GiB M4 Max Mac Studio, its 500 GB internal SSD (`AP0512Z`), and one 4 TB OWC Envoy Ultra. A 1 TB+ internal Apple SSD has more NAND channels and may close the gap with TB5.
 - Both secondary cold-cache workloads (154-token Qwen3.8 and 24-token DeepSeek-V4.1) used `n = 2` counterbalanced pairs (four runs each, single prompt). Served compact chat used one run per prompt. Treat those percentages as small-sample measurements.
-- `generate.py` reports `completion_tokens / decode_seconds`, which includes the first token chosen during prefill in the numerator (see [docs/benchmarks.md](benchmarks.md) for the exact accounting).
+- `generate.py` reports `completion_tokens / decode_seconds`, which includes the prefill-selected first token. Excluding that token gives 7.31 → 8.03 tok/s (Qwen 48-tok), 6.19 → 7.15 (Qwen 154-tok), and 1.81 → 2.08 (DeepSeek 24-tok), keeping every relative gain identical.
+- The `Qwen3.8-Flash-Next` receipts pin Hugging Face commit `0b047d1542f6778de69baa70c9663c9c99838832`. `DeepSeek-V4.1` and `Qwen3-30B` omit commit hashes in their original JSON receipts (DeepSeek's 53 local shards later matched `cc479345049765aef63d85601527686baed36ef1` by size and ETag).
 - Compact packing needs quantized experts with separate 2D scale or bias tensors (affine, MXFP4, MXFP8, NVFP4). Unquantized float experts have nothing for compact mode to group.
 - Cold CLI benchmarks used `--draft-head none` to isolate SSD reads cleanly. Served runs with Qwen's native draft head enabled are in [docs/benchmarks.md](benchmarks.md).
 
-All scripts, raw per-run JSON receipts, and the 131-test suite are in the repo if you want to measure your own Mac and SSD.
+All scripts, raw per-run JSON receipts, and the 156-test suite are in the repo if you want to measure your own Mac and SSD.

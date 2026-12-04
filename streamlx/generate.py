@@ -3,7 +3,7 @@
 Streams tokens to stdout live, then prints the punchline stats
 (model size vs machine RAM vs resident memory, tok/s).
 
-  streamlx generate <local-model-dir> --prompt "..." [--max-tokens 200] \
+  mlxpack generate <local-model-dir> --prompt "..." [--max-tokens 200] \
       [--budget-gib N] [--raw] [--chat-template-args JSON] \
       [--draft-head DIR|none [--draft-k K]] [--trust-remote-code]
 
@@ -43,21 +43,19 @@ import mlx.core as mx
 from mlx_lm.generate import generation_stream, wired_limit
 from mlx_lm.models.cache import make_prompt_cache
 
+from streamlx import attention
 from streamlx.integrate import (
     aggregate_stats,
     budget_within,
-    load_streaming_model,
     memory_limit,
     pool_floor,
-    prefill_cache,
     prefill_chunks,
     prefill_plan,
     resize_pools,
 )
 from streamlx.pipeline_adapters import greedy, token_ids
 from streamlx.pool import all_held
-
-PREFILL_STEP = 4096
+from streamlx.session import PREFILL_STEP, load_session, prefill_prompt
 
 
 def model_size_gb(model_dir: str) -> float:
@@ -117,7 +115,6 @@ def main() -> int:
     args = ap.parse_args()
     if args.report_json and args.report_json.exists():
         ap.error(f"report already exists: {args.report_json}")
-    from streamlx.pipeline_adapters import default_draft, headless_adapter
 
     size = model_size_gb(args.model)
     ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
@@ -125,217 +122,190 @@ def main() -> int:
     mx.set_cache_limit(2 * 2**30)   # MLX's own would keep ~all freed buffers
 
     run_start = time.perf_counter()
-    t0 = time.time()
     auto = args.budget_gib is None   # sized below, once the rest is resident
-    model, tokenizer, pools, reader = load_streaming_model(
+    sess = load_session(
         args.model, 2**30 if auto else int(args.budget_gib * 2**30),
-        trust_remote_code=args.trust_remote_code)
-    print(f"[load] trunk resident in {time.time()-t0:.1f}s "
-          f"(experts stay on SSD)", file=sys.stderr)
+        draft_head=args.draft_head, draft_k=args.draft_k,
+        trust_remote_code=args.trust_remote_code, log_prefix="[load]")
+    dec = None
+    try:
+        model, tokenizer, pools, reader = (
+            sess.model, sess.tokenizer, sess.pools, sess.reader)
+        drafter, ad, draft_k = sess.drafter, sess.adapter, sess.draft_k
 
-    drafter = ad = None
-    head, draft_k = default_draft(args.model, args.draft_head, args.draft_k)
-    if head:
-        from streamlx.pipeline_adapters import adapter_for, load_drafter
+        # the memory limit, less what is resident, MLX's buffer cache and 2 GiB;
+        # the pools take it, or every expert when that is less
+        room = (budget_within(memory_limit(), pools, reserve=4 * 2**30)
+                if auto else int(args.budget_gib * 2**30))
+        # (sized, not read yet: a prompt whose chunks need the pools smaller
+        # would drop what was read and read it again after the prefill)
+        budget = resize_pools(pools, room, fill=False)
+        print(f"machine RAM: {ram:.0f} GB  |  expert budget: "
+              f"{budget / 2**30:.1f} GiB\n")
 
-        t0 = time.time()
-        try:
-            drafter = load_drafter(head, model, reader)
-        except Exception as e:
-            if args.draft_head != "auto":   # one that was asked for
-                raise
-            print(f"[load] the checkpoint's draft head did not load "
-                  f"({type(e).__name__}: {e}): decoding without it",
-                  file=sys.stderr)
-    if drafter is not None:
-        ad = adapter_for(model, drafter)
-        print(f"[load] draft head in {time.time()-t0:.1f}s", file=sys.stderr)
-    elif args.draft_head == "auto":    # none, or one that did not load
-        ad = headless_adapter(model, pools)    # drafts by copy alone
-    # the memory limit, less what is resident, MLX's buffer cache and 2 GiB;
-    # the pools take it, or every expert when that is less
-    room = (budget_within(memory_limit(), pools, reserve=4 * 2**30)
-            if auto else int(args.budget_gib * 2**30))
-    # (sized, not read yet: a prompt whose chunks need the pools smaller
-    # would drop what was read and read it again after the prefill)
-    budget = resize_pools(pools, room, fill=False)
-    print(f"machine RAM: {ram:.0f} GB  |  expert budget: "
-          f"{budget / 2**30:.1f} GiB\n")
-
-    # what stream_generate holds while it runs: MLX's buffers stay wired
-    # instead of pageable, so a large trunk is not compressed or swapped
-    with wired_limit(model, [generation_stream]):
-        if args.raw or not getattr(tokenizer, "has_chat_template", False):
-            ids = tokenizer.encode(args.prompt)
-        else:
-            ids = list(tokenizer.apply_chat_template(
-                [{"role": "user", "content": args.prompt}],
-                add_generation_prompt=True, **args.chat_template_args))
-        cache = make_prompt_cache(model)
-        context = []
-        if auto:   # the pools shrink for the prompt chunks, then grow back
-            sizes, pre = prefill_plan(len(ids), room, pool_floor(pools),
-                                      PREFILL_STEP)
-            if pre < budget:
-                got = resize_pools(pools, pre)
-                print(f"[prefill] {len(sizes)} chunk(s) of {sizes[0]} tokens:"
-                      f" expert pools {got / 2**30:.1f} GiB", file=sys.stderr)
-        else:
-            sizes, pre = prefill_chunks(len(ids), PREFILL_STEP), budget
-        if pre >= budget:      # the pools stay: what fits whole is read now
-            resize_pools(pools, room)
-        # Time synchronized prompt forwards separately from loading and pool setup.
-        prefill_start = time.perf_counter()
-        done = 0
-        for n in sizes:
-            chunk = mx.array([ids[done:done + n]])
-            done += n
-            with prefill_cache(cache):
-                if drafter is None:     # (no head: no context rows to keep)
-                    logits = model(chunk, cache=cache)
-                else:
-                    logits, h = ad.forward_taps(chunk, cache)
-                    context.append(h)
-            mx.eval(logits, context)
-        prefill_end = time.perf_counter()
-        if pre < budget:
-            resize_pools(pools, budget)
-        first = int(greedy(logits[0, -1]).item())
-
-        eos = set(tokenizer.eos_token_ids or ())
-        detok = tokenizer.detokenizer
-        detok.reset()
-        for p in pools.values():
-            p.reset_stats()
-        reader.reset_stats()
-        reader.track_pack_reads = bool(args.report_json)
-
-        delivered = []
-        first_visible = None
-
-        def emit(t: int) -> None:
-            nonlocal first_visible
-            if t not in eos:
-                detok.add_token(t)
-                print(detok.last_segment, end="", flush=True)
-                if args.report_json:
-                    now = time.perf_counter()
-                    delivered.append(now)
-                    if first_visible is None and detok.last_segment:
-                        first_visible = now
-
-        disk_before = process_disk_read_bytes() if args.report_json else None
-        decode_start = time.perf_counter()
-        dec = None
-        if ad is not None:
-            from streamlx.pipeline import PipelinedDecoder
-
-            hidden = None
+        # what stream_generate holds while it runs: MLX's buffers stay wired
+        # instead of pageable, so a large trunk is not compressed or swapped
+        with wired_limit(model, [generation_stream]):
+            if args.raw or not getattr(tokenizer, "has_chat_template", False):
+                ids = tokenizer.encode(args.prompt)
+            else:
+                ids = list(tokenizer.apply_chat_template(
+                    [{"role": "user", "content": args.prompt}],
+                    add_generation_prompt=True, **args.chat_template_args))
+            cache = make_prompt_cache(model)
+            if auto:   # the pools shrink for the prompt chunks, then grow back
+                sizes, pre = prefill_plan(len(ids), room, pool_floor(pools),
+                                          PREFILL_STEP)
+                if pre < budget:
+                    got = resize_pools(pools, pre)
+                    print(f"[prefill] {len(sizes)} chunk(s) of {sizes[0]} tokens:"
+                          f" expert pools {got / 2**30:.1f} GiB", file=sys.stderr)
+            else:
+                sizes, pre = prefill_chunks(len(ids), PREFILL_STEP), budget
+            if pre >= budget:      # the pools stay: what fits whole is read now
+                resize_pools(pools, room)
             if drafter is not None:
-                hidden = mx.concatenate(context, axis=1)
-                drafter.reset()
-                drafter.prime_pairs(hidden[:, :-1],
-                                    mx.array([ids[1:]], dtype=mx.int32))
-                hidden = hidden[:, -1:]
-            del context
-            # plain_fn arms the self-gate: drafting only while it is faster
-            dec = PipelinedDecoder(ad, pools, ad.views(cache),
-                                   k_max=draft_k, plain_fn=ad.plain)
-            emit(first)
-            out = dec.generate(first, hidden, len(ids), args.max_tokens,
-                               on_token=emit, stop=eos, context=ids)
-        else:
-            def queue(t):
-                """The forward of `t` (an id, or the step before's token
-                still being computed), queued: its greedy token."""
-                y = greedy(model(token_ids(t), cache=cache)[0, -1])
-                mx.async_eval(y)
-                return y
+                ad.reset_drafter()
+            # Time synchronized prompt forwards separately from loading and pool setup.
+            prefill_start = time.perf_counter()
+            _, first, hidden = prefill_prompt(
+                model, cache, ids, sizes,
+                adapter=ad if drafter is not None else None,
+                eval_last=True)
+            prefill_end = time.perf_counter()
+            if pre < budget:
+                resize_pools(pools, budget)
 
-            # every expert held: a forward never waits on the host, so the
-            # next one is queued on this one's argmax while the GPU computes
-            # it (as mlx-lm's generate_step; same ids)
-            ahead = all_held(pools)
-            out, tok, y = [first], first, None
-            emit(first)
-            while len(out) < args.max_tokens and tok not in eos:
-                y = queue(tok) if y is None else y
-                nxt = (queue(y) if ahead and len(out) + 1 < args.max_tokens
-                       else None)
-                tok = int(y.item())
-                out.append(tok)
-                emit(tok)
-                y = nxt
-        n = len([t for t in out if t not in eos])
-        detok.finalize()
-        print(detok.last_segment, flush=True)
-        if args.report_json and first_visible is None and detok.last_segment:
-            first_visible = time.perf_counter()
-        dt = time.perf_counter() - decode_start
+            eos = set(tokenizer.eos_token_ids or ())
+            detok = tokenizer.detokenizer
+            detok.reset()
+            for p in pools.values():
+                p.reset_stats()
+            reader.reset_stats()
+            reader.track_pack_reads = bool(args.report_json)
 
-    st = aggregate_stats(pools)
-    peak = mx.get_peak_memory() / 1e9
-    print(f"\n--- {n} tokens in {dt:.1f}s = {n/dt:.2f} tok/s | "
-          f"model {size:.0f} GB on {ram:.0f} GB RAM | "
-          f"peak resident {peak:.1f} GB | "
-          f"hit rate {1-st['miss_rate']:.1%} | "
-          f"streamed {reader.bytes_read/1e9:.1f} GB from SSD ---")
-    if dec is not None and (drafter is not None or dec.draft_tried):
-        gate = dec.stats()["gate"]
-        lk = dec.lookup
-        by_copy = (f" ({lk.kept}/{lk.proposed} by copy)"
-                   if lk is not None and lk.proposed else "")
-        print(f"--- pipeline: {dec.draft_ok}/{dec.draft_tried} drafts "
-              f"accepted{by_copy}, tokens per step "
-              f"{dict(sorted(dec.accepted_hist.items()))}, "
-              f"{dec.plain_steps} plain steps"
-              + (f", gate {gate['decisions'] or gate['arm']}" if gate else "")
-              + " ---")
-    if args.report_json:
-        disk_after = process_disk_read_bytes()
-        # A supervising launcher can include interpreter startup and import time.
-        # perf_counter uses the same clock in processes on the same host.
-        launch = os.environ.get("STREAMLX_LAUNCH_PERF_COUNTER")
-        origin = float(launch) if launch is not None else None
-        if origin is not None and not 0 < origin <= run_start:
-            raise ValueError("launcher timestamp must precede generation")
-        peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        rss_bytes = (peak_rss if sys.platform == "darwin" else
-                     peak_rss * 1024 if sys.platform.startswith("linux") else None)
-        report = {
-            "model": str(Path(args.model).resolve()),
-            "expert_pack": str(reader.expert_pack.path) if reader.expert_pack else None,
-            "prompt_tokens": len(ids), "token_ids": [int(t) for t in out],
-            "text": detok.text, "completion_tokens": n,
-            "prompt_token_ids": [int(t) for t in ids],
-            "prefill_forward_seconds": prefill_end - prefill_start,
-            "prefill_tokens_per_second": len(ids) / (prefill_end - prefill_start),
-            "token_emission_offsets_from_model_start_s": [t - run_start for t in delivered],
-            "launch_to_first_token_seconds": (delivered[0] - origin
-                                              if delivered and origin is not None else None),
-            "launch_to_first_visible_seconds": (first_visible - origin
-                                                if first_visible is not None and origin is not None else None),
-            "peak_process_rss_bytes": rss_bytes,
-            "draft_head_loaded": drafter is not None,
-            "draft_steps": dec.stats() if dec is not None else None,
-            "load_and_prefill_seconds": decode_start - run_start,
-            "decode_seconds": dt, "tokens_per_second": n / dt,
-            "decode_reads": reader.reads, "decode_bytes": reader.bytes_read,
-            "decode_pack_requested_bytes": reader.pack_bytes_requested,
-            "decode_pack_reads": reader.pack_reads_requested,
-            "decode_shard_requested_bytes": reader.bytes_read - reader.pack_bytes_requested,
-            "decode_shard_reads": reader.reads - reader.pack_reads_requested,
-            "decode_fetch_seconds": st["fetch_s"],
-            "decode_hits": st["hits"], "decode_misses": st["misses"],
-            "darwin_process_disk_read_bytes": disk_after,
-            "darwin_decode_disk_read_bytes": (disk_after - disk_before
-                                              if disk_after is not None and disk_before is not None
-                                              else None),
-            "expert_pool_bytes": budget, "peak_mlx_bytes": mx.get_peak_memory(),
-        }
-        with args.report_json.open("x", encoding="utf-8") as f:
-            json.dump(report, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+            delivered = []
+            first_visible = None
+
+            def emit(t: int) -> None:
+                nonlocal first_visible
+                if t not in eos:
+                    detok.add_token(t)
+                    print(detok.last_segment, end="", flush=True)
+                    if args.report_json:
+                        now = time.perf_counter()
+                        delivered.append(now)
+                        if first_visible is None and detok.last_segment:
+                            first_visible = now
+
+            disk_before = process_disk_read_bytes() if args.report_json else None
+            decode_start = time.perf_counter()
+            if ad is not None:
+                from streamlx.pipeline import PipelinedDecoder
+
+                # plain_fn arms the self-gate: drafting only while it is faster
+                dec = PipelinedDecoder(ad, pools, ad.views(cache),
+                                       k_max=draft_k, plain_fn=ad.plain)
+                emit(first)
+                out = dec.generate(first, hidden, len(ids), args.max_tokens,
+                                   on_token=emit, stop=eos, context=ids)
+            else:
+                def queue(t):
+                    """The forward of `t` (an id, or the step before's token
+                    still being computed), queued: its greedy token."""
+                    y = greedy(model(token_ids(t), cache=cache)[0, -1])
+                    mx.async_eval(y)
+                    return y
+
+                # every expert held: a forward never waits on the host, so the
+                # next one is queued on this one's argmax while the GPU computes
+                # it (as mlx-lm's generate_step; same ids)
+                ahead = all_held(pools)
+                out, tok, y = [first], first, None
+                emit(first)
+                while len(out) < args.max_tokens and tok not in eos:
+                    y = queue(tok) if y is None else y
+                    nxt = (queue(y) if ahead and len(out) + 1 < args.max_tokens
+                           else None)
+                    tok = int(y.item())
+                    out.append(tok)
+                    emit(tok)
+                    y = nxt
+            n = len([t for t in out if t not in eos])
+            detok.finalize()
+            print(detok.last_segment, flush=True)
+            if args.report_json and first_visible is None and detok.last_segment:
+                first_visible = time.perf_counter()
+            dt = time.perf_counter() - decode_start
+
+        st = aggregate_stats(pools)
+        peak_bytes = attention.peak_memory()
+        peak = peak_bytes / 1e9
+        print(f"\n--- {n} tokens in {dt:.1f}s = {n/dt:.2f} tok/s | "
+              f"model {size:.0f} GB on {ram:.0f} GB RAM | "
+              f"peak resident {peak:.1f} GB | "
+              f"hit rate {1-st['miss_rate']:.1%} | "
+              f"streamed {reader.bytes_read/1e9:.1f} GB from SSD ---")
+        if dec is not None and (drafter is not None or dec.draft_tried):
+            gate = dec.stats()["gate"]
+            lk = dec.lookup
+            by_copy = (f" ({lk.kept}/{lk.proposed} by copy)"
+                       if lk is not None and lk.proposed else "")
+            print(f"--- pipeline: {dec.draft_ok}/{dec.draft_tried} drafts "
+                  f"accepted{by_copy}, tokens per step "
+                  f"{dict(sorted(dec.accepted_hist.items()))}, "
+                  f"{dec.plain_steps} plain steps"
+                  + (f", gate {gate['decisions'] or gate['arm']}" if gate else "")
+                  + " ---")
+        if args.report_json:
+            disk_after = process_disk_read_bytes()
+            # A supervising launcher can include interpreter startup and import time.
+            # perf_counter uses the same clock in processes on the same host.
+            launch = os.environ.get("STREAMLX_LAUNCH_PERF_COUNTER")
+            origin = float(launch) if launch is not None else None
+            if origin is not None and not 0 < origin <= run_start:
+                raise ValueError("launcher timestamp must precede generation")
+            peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            rss_bytes = (peak_rss if sys.platform == "darwin" else
+                         peak_rss * 1024 if sys.platform.startswith("linux") else None)
+            report = {
+                "model": str(Path(args.model).resolve()),
+                "expert_pack": str(reader.expert_pack.path) if reader.expert_pack else None,
+                "prompt_tokens": len(ids), "token_ids": [int(t) for t in out],
+                "text": detok.text, "completion_tokens": n,
+                "prompt_token_ids": [int(t) for t in ids],
+                "prefill_forward_seconds": prefill_end - prefill_start,
+                "prefill_tokens_per_second": len(ids) / (prefill_end - prefill_start),
+                "token_emission_offsets_from_model_start_s": [t - run_start for t in delivered],
+                "launch_to_first_token_seconds": (delivered[0] - origin
+                                                  if delivered and origin is not None else None),
+                "launch_to_first_visible_seconds": (first_visible - origin
+                                                    if first_visible is not None and origin is not None else None),
+                "peak_process_rss_bytes": rss_bytes,
+                "draft_head_loaded": drafter is not None,
+                "draft_steps": dec.stats() if dec is not None else None,
+                "load_and_prefill_seconds": decode_start - run_start,
+                "decode_seconds": dt, "tokens_per_second": n / dt,
+                "decode_reads": reader.reads, "decode_bytes": reader.bytes_read,
+                "decode_pack_requested_bytes": reader.pack_bytes_requested,
+                "decode_pack_reads": reader.pack_reads_requested,
+                "decode_shard_requested_bytes": reader.bytes_read - reader.pack_bytes_requested,
+                "decode_shard_reads": reader.reads - reader.pack_reads_requested,
+                "decode_fetch_seconds": st["fetch_s"],
+                "decode_hits": st["hits"], "decode_misses": st["misses"],
+                "darwin_process_disk_read_bytes": disk_after,
+                "darwin_decode_disk_read_bytes": (disk_after - disk_before
+                                                  if disk_after is not None and disk_before is not None
+                                                  else None),
+                "expert_pool_bytes": budget, "peak_mlx_bytes": peak_bytes,
+            }
+            with args.report_json.open("x", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=2)
+                f.write("\n")
+    finally:
+        if dec is not None:
+            dec.close()
+        sess.close()
     return 0
 
 
