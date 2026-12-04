@@ -18,6 +18,22 @@ Each group of three included all layouts. Compact beat stock in 6 of six groups.
 
 Read calls count the reader’s requests to the operating system during decode. Requested bytes include any gaps within a combined read. The macOS process counter measures disk traffic attributed to the process. It can include files outside the checkpoint. Peak MLX allocations exclude other process memory. The generation timer includes the first token in its numerator although prompt processing already selected it.
 
+### Cold file cache (`--evict-file-cache`)
+
+On macOS, a read with `F_NOCACHE` still hits the file cache when another read left the page resident. To isolate SSD reads from cross-run cache warmth, `benchmarks/compare_pack.py --evict-file-cache` drops all 21 shards and both packs with `msync(MS_INVALIDATE)` before every run. It verifies 0.00 GB resident with `mincore`. Each run also records synchronous decode read wait (`decode_fetch_seconds`) and pool hits and misses.
+
+This second 18-run test repeated all six permutations on the same Mac and prompt. It used a version 3 compact pack and the existing version 1 full pack. Every run started with 0.00 GB cached and produced the same 48 token IDs and text. [Cold-cache three-layout measurements](../benchmarks/results/decode-layouts-cold.json)
+
+| Layout | Added GiB | Tokens/s | Read wait | Read calls | Requested GB | Process disk GB during decode | Whole command |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0.00 | 7.46 | 3.91 s | 49,833 | 15.43 | 15.46 | 13.29 s |
+| Compact | 7.03 | 8.20 | 3.22 s | 22,247 | 15.50 | 15.04 | 12.50 s |
+| Full | 63.28 | 8.11 | 3.39 s | 5,614 | 15.49 | 15.53 | 13.57 s |
+
+Compact cut read wait by 17.7% (3.06–3.31 s vs 3.79–3.99 s for stock). It beat stock in 6 of 6 groups on read wait and 5 of 6 on tokens/s. Full cut read wait by 13.5% (3.27–3.48 s) and beat stock in 6 of 6 groups on both metrics. Compact also beat full on read wait in 6 of 6 groups.
+
+Single-piece 819 KiB weight reads go straight into pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch. Compact keeps weight reads zero-copy and shares shard pages warmed during prefill. It coalesces only the six small 50 KiB scale and bias rows into one 307 KiB read.
+
 ## Served coding requests
 
 Each server loaded the same model with a 24 GiB MLX limit and its native draft head. Each request used greedy decoding and disabled thinking. The two coding prompts had 1,921 and 2,002 tokens. Each response had 128 generated tokens and zero cached prompt tokens.
@@ -41,6 +57,7 @@ Create both packs from the same local checkpoint. Choose new directories with en
 streamlx pack "$model" --layout compact --output "$compact"
 streamlx pack "$model" --layout full --output "$full"
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --out bench-runs/layouts
+python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --evict-file-cache --out bench-runs/layouts-cold
 ```
 
 For the served comparison, check out upstream commit `4d5b997a1a45057ee24b725ef5474c2329779575`. Pass that checkout to the runner.
@@ -75,4 +92,4 @@ python benchmarks/http/benchmark_release.py --source . --model "$model" --pack "
 
 ## Verification
 
-The release source passed 94 of 110 tests on the M4 Max GPU. The suite skipped 16 tests for Inkling variants unavailable in the installed MLX-LM build. All 17 pack-specific tests passed. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.
+The suite passed 114 of 130 tests on the M4 Max GPU. It skipped 16 tests for Inkling variants unavailable in the installed MLX-LM build. All 27 pack tests, 9 macOS file-cache benchmark tests, and the generation report test passed. On the 99 GiB Qwen checkpoint, a version 3 compact pack built in 6.88 seconds and passed SHA-256 verification in 3.51 seconds. That pack opened after `chmod` and after `shutil.copytree` to a new inode. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.

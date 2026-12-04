@@ -6,13 +6,15 @@ A checkpoint stores each expert’s weights, scales, and biases in separate tens
 
 ## Results
 
-The compact pack delivered **14.0% faster generation** with 7.03 GiB of extra disk. The full pack delivered **13.4%** with 63.28 GiB. All 18 runs produced the same 48 token IDs and text.
+With the OS file cache unmanaged, the compact pack delivered **14.0% faster generation** with 7.03 GiB of extra disk. The full pack delivered **13.4%** with 63.28 GiB. With the macOS file cache evicted before every run (`--evict-file-cache`), compact ran **9.9% faster** and cut read wait by **17.7%** (3.91 s to 3.22 s). Full ran **8.7% faster** and cut read wait by **13.5%** (3.91 s to 3.39 s). Every cold run started at 0.00 GB cached. All 36 runs produced the same 48 token IDs and text.
 
-| Layout | Additional disk | Decode | Speed change | Decode read calls |
-| --- | ---: | ---: | ---: | ---: |
-| Stock | 0 | 8.63 tok/s | Baseline | 49,887 |
-| Compact | 7.03 GiB | 9.83 tok/s | +14.0% | 22,255 |
-| Full | 63.28 GiB | 9.78 tok/s | +13.4% | 5,619 |
+| Layout | Additional disk | Decode (OS cache) | Decode (cold cache) | Read wait (cold) | Read calls (cold) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stock | 0 | 8.63 tok/s | 7.46 tok/s | 3.91 s | 49,833 |
+| Compact | 7.03 GiB | 9.83 tok/s (+14.0%) | 8.20 tok/s (+9.9%) | 3.22 s (-17.7%) | 22,247 |
+| Full | 63.28 GiB | 9.78 tok/s (+13.4%) | 8.11 tok/s (+8.7%) | 3.39 s (-13.5%) | 5,614 |
+
+Compact edges out full even from a cold cache because each 819 KiB weight row reads straight into its pool slot with zero copy. Full packs read all 15.5 GB through per-thread scratch and copy each piece out. Compact packs coalesce only the six 50 KiB scale and bias rows per expert for one ninth the extra disk.
 
 ![Median generation speed and extra disk space for stock, compact, and full layouts](docs/layout-benchmark.png)
 
@@ -59,7 +61,7 @@ Use `http://127.0.0.1:8080/v1` as the base URL. Omit `STREAMLX_EXPERT_PACK` to r
 | `--dry-run` | Print the payload size in bytes before writing. |
 | `--verify` | Check the model and layout, then read the entire pack and verify its SHA-256 checksum. |
 
-Each pack needs its own new directory. The writer publishes it once the copy finishes. Startup checks file identities and the tensor layout. Rebuild the pack after replacing the shards or copying the pack to another volume. The original checkpoint supplies prompt processing, unpacked layers, and draft heads.
+Each pack needs its own new directory. The writer publishes it once the copy finishes. New packs write manifest version 3, which checks each file's size, modification time, sampled SHA-256 blocks, and tensor layout. Version 3 packs survive metadata changes and copies that keep modification times (such as `cp -p` or `rsync -a`). Rebuild the pack after replacing the shards or changing their content. Older version 1 and version 2 packs still open. The original checkpoint supplies prompt processing, unpacked layers, and draft heads.
 
 ## Reproduce
 
