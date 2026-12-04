@@ -18,7 +18,7 @@ Here is the honest summary from measuring three MoE models (16 GiB, 99 GiB, and 
 
 Dense models read every weight on every token. Streaming a 100 GB dense model off a 6 GB/s SSD stalls around 0.06 tok/s. Sparse MoE models only route each token through a small subset of experts. Most of the model stays cold on disk while the shared trunk, attention layers, and a small pool of hot experts live in unified memory.
 
-Ian Hubbard's MIT-licensed [Streamlx](https://github.com/srcterm/streamlx) provides the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. [mlxpack](https://github.com/kevincorvallis/mlxpack) builds on upstream commit `4d5b997` and keeps that baseline pinned so all cold-cache receipts stay comparable. Upstream has since merged [PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24), and [PR #25](https://github.com/srcterm/streamlx/pull/25). The runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
+Ian Hubbard's MIT-licensed [Streamlx](https://github.com/srcterm/streamlx) provides the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. [mlxpack](https://github.com/kevincorvallis/mlxpack) now tracks upstream commit `49aa03b` (including [PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24), and [PR #25](https://github.com/srcterm/streamlx/pull/25)). The recorded cold-cache receipts in `benchmarks/results/` ran on upstream baseline `4d5b997`. The runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
 
 Two numbers govern whether a model feels interactive over Thunderbolt 5: **bytes missed per token** and **sustained SSD read throughput**.
 
@@ -123,4 +123,4 @@ A few limits to keep in mind:
 - Compact packing needs quantized experts with separate 2D scale or bias tensors (affine, MXFP4, MXFP8, NVFP4). Unquantized float experts have nothing for compact mode to group.
 - Cold CLI benchmarks used `--draft-head none` to isolate SSD reads cleanly. Served runs with Qwen's native draft head enabled are in [docs/benchmarks.md](benchmarks.md).
 
-All scripts, raw per-run JSON receipts, and the 131-test suite are in the repo if you want to measure your own Mac and SSD.
+All scripts, raw per-run JSON receipts, and the 156-test suite are in the repo if you want to measure your own Mac and SSD.

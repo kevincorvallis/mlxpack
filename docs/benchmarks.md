@@ -128,4 +128,4 @@ python benchmarks/http/benchmark_release.py --source . --model "$model" --pack "
 
 ## Verification
 
-The suite has 131 tests: 115 pass on macOS CI and M4 Max GPU, and 16 skip when Inkling variants are absent from MLX-LM. That includes 28 pack and CLI tests, 9 macOS file-cache benchmark tests, and 1 generation report test. On the 99 GiB Qwen checkpoint, a version 3 compact pack built in 6.88 seconds and passed SHA-256 verification in 3.51 seconds. That pack opened after `chmod` and after `shutil.copytree` to a new inode. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.
+The suite has 156 tests (including 28 pack and CLI tests, 9 macOS file-cache benchmark tests, and 1 generation report test). On macOS CI, all non-Inkling tests pass and 16 skip when Inkling variants are absent from MLX-LM. On the 99 GiB Qwen checkpoint, a version 3 compact pack built in 6.88 seconds and passed SHA-256 verification in 3.51 seconds. That pack opened after `chmod` and after `shutil.copytree` to a new inode. An offline HTTP smoke test also served the same eight tokens through stock, compact, and full layouts.
