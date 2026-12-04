@@ -8,9 +8,9 @@ Here is the honest summary from measuring three MoE models (16 GiB, 99 GiB, and 
 
 - **99 GiB `Qwen3.8-Flash-Next` (2.7x RAM)** runs in **13.0 GB peak MLX memory** at **8.20 tok/s** cold (9.83 tok/s OS cache). Served with native drafting, it reaches 12.3 to 15.3 tok/s, usable for daily coding.
 - **319 GiB `DeepSeek-V4.1-Flash` (8.9x RAM)** runs in **16.1 GB peak MLX memory** at **2.17 tok/s** cold. It will not even fit on the 500 GB internal SSD.
-- **Unified RAM is still much faster.** On a 16 GiB MoE (`Qwen3-30B-A3B-4bit`) on this same M4 Max, unified RAM hit **108.1 tok/s** vs **6.10 tok/s** streaming off Thunderbolt 5 (17.7x).
+- **Unified RAM is still much faster.** On a 16 GiB MoE (`Qwen3-30B-A3B-4bit`) on this same M4 Max, warm unified RAM hit **108.1 tok/s** vs **6.10 tok/s** streaming off Thunderbolt 5 (17.7x).
 - **External Thunderbolt 5 beat the 500 GB internal Apple SSD by +19% to +20%.** On the same model and 2 GiB pool, TB5 hit 6.10 vs 5.08 tok/s compact (5.38 vs 4.52 stock).
-- **Compact packing beat full packing.** Packing only **7.03 GiB** of scales and biases beat packing all **63.28 GiB** of Qwen weights, even with 0.00 GB cached via `mincore`.
+- **Compact packing matched full packing at 1/9th the disk space.** Packing **7.03 GiB** of scales and biases beat the **63.28 GiB** full pack on cold read wait (6/6 groups, 3.22 vs 3.39 s). It tied full packing on decode speed (8.20 vs 8.11 tok/s, 3/6 groups), with 0.00 GB cached via `mincore`.
 
 ![Streaming a 99 GiB MoE model on a 36 GiB Mac over Thunderbolt 5: cold read-wait breakdown, decode speed, and extra SSD space](layout-benchmark.png)
 
@@ -18,7 +18,7 @@ Here is the honest summary from measuring three MoE models (16 GiB, 99 GiB, and 
 
 Dense models read every weight on every token. Streaming a 100 GB dense model off a 6 GB/s SSD stalls around 0.06 tok/s. Sparse MoE models only route each token through a small subset of experts. Most of the model stays cold on disk while the shared trunk, attention layers, and a small pool of hot experts live in unified memory.
 
-Ian Hubbard's [Streamlx](https://github.com/srcterm/streamlx) handles the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. I built [Streamlx Pack](https://github.com/kevincorvallis/streamlx-pack) on upstream commit `4d5b997` as a standalone benchmark fork while upstream lands its P1 and P3 refactors ([PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24)). The core runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
+Ian Hubbard's MIT-licensed [Streamlx](https://github.com/srcterm/streamlx) provides the core streaming engine: preallocated expert pools, router-rank eviction, coalesced `preadv`, and pipelined draft decoding. [mlxpack](https://github.com/kevincorvallis/mlxpack) builds on upstream commit `4d5b997` and keeps that baseline pinned so all cold-cache receipts stay comparable. Upstream has since merged [PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24), and [PR #25](https://github.com/srcterm/streamlx/pull/25). The runtime patch is about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout produces bit-exact tokens.
 
 Two numbers govern whether a model feels interactive over Thunderbolt 5: **bytes missed per token** and **sustained SSD read throughput**.
 
@@ -47,11 +47,11 @@ For SSD streaming, I set `--budget-gib 2` (~13% of experts resident, matching Qw
 | Internal Apple SSD · compact v3 (2 GiB pool) | 3.36 GB | 5.08 tok/s | 13.78 s | 4.07 GB/s | 82,390 | 21.3x slower |
 | Internal Apple SSD · stock (2 GiB pool) | 3.36 GB | 4.52 tok/s | 17.14 s | 3.21 GB/s | 181,363 | 23.9x slower |
 
-Two things stand out. First, SSD streaming does not compete with unified RAM on speed (108.1 vs 6.10 tok/s). That gap reflects 410 GB/s RAM vs 5.6 GB/s over SSD, along with per-layer syncs on the host. Second, the external 4 TB Thunderbolt 5 SSD beat the 500 GB internal Apple SSD by **+19% to +20%** on both stock and compact layouts.
+Two things stand out. First, SSD streaming does not compete with unified RAM on speed (108.1 vs 6.10 tok/s). That gap reflects 410 GB/s RAM vs 5.6 GB/s over SSD, along with per-layer syncs on the host. The unified RAM row uses four warm steady-state runs after one warmup to skip cold Metal JIT and GPU clock ramp. Fresh-process cold resident runs (36.7 tok/s median) remain in `tier-compare-qwen30b-cold.json`. Second, the external 4 TB Thunderbolt 5 SSD beat the 500 GB internal Apple SSD by **+19% to +20%** on both layouts.
 
-A raw 6-thread cold `F_NOCACHE` `preadv` sweep across 50 KiB to 4 MiB explains why. Both drives fall off a 4x to 5x cliff at 50 KiB. The 4 TB Thunderbolt 5 drive beats the internal SSD by **+35%** at 50 to 128 KiB (1.59 vs 1.18 GB/s at 50 KiB). Both plateau near 6.3 GB/s at 2 to 4 MiB. Compact packing boosted both drives by +12% to +13%. The same v3 compact pack copied from TB5 onto the internal SSD opened with zero rebuild.
+A raw 6-thread cold `F_NOCACHE` `preadv` sweep across 50 KiB to 4 MiB explains why. The sweep read a 2 GiB span on the internal SSD and a 63.28 GiB span on the TB5 SSD. Both drives fall off a 4x to 5x cliff at 50 KiB. The TB5 drive beat the internal SSD by **+35%** at 50 to 128 KiB (1.59 vs 1.18 GB/s), despite a 31x wider span. Both plateau near 6.3 GB/s at 2 to 4 MiB. Compact packing boosted both drives by +12% to +13%. The same v3 compact pack copied from TB5 onto the internal SSD opened with zero rebuild.
 
-## The storage twist: why 7 GiB beats 63 GiB on Thunderbolt 5
+## The storage twist: why 7 GiB beats 63 GiB on read wait and disk space
 
 `Qwen3.8-Flash-Next-oQ4e-mtp` uses 4-bit affine quantization (group size 64) with 512 experts across 48 layers. A checkpoint splits each expert's three projections (`gate_proj`, `up_proj`, `down_proj`) into nine separate tensors across 21 shards:
 
@@ -71,7 +71,7 @@ Across all six permutations of `(stock, compact, full)` (18 cold runs, 0.00 GB c
 | Compact | 7.03 GiB | 8.20 tok/s (+9.9%) | 3.22 s (3.06 to 3.31 s, -17.7%) | 4.81 GB/s | 22,247 | 15.04 GB |
 | Full | 63.28 GiB | 8.11 tok/s (+8.7%) | 3.39 s (3.27 to 3.48 s, -13.5%) | 4.58 GB/s | 5,614 | 15.53 GB |
 
-Compact beat both stock and full on cold read wait in 6 of 6 permutation groups, with zero range overlap against stock. Three mechanisms explain why.
+Compact beat both stock and full on cold read wait in 6 of 6 permutation groups, with zero range overlap against stock. On decode speed, compact beat stock in 5 of 6 groups and tied full (8.20 vs 8.11 tok/s, 3 of 6 groups). It did that with 1/9th the disk space and 6x less build time. Three mechanisms explain why.
 
 **Zero-copy weights vs scratch copy-out.** On macOS, `F_NOCACHE` serializes multi-iovec `preadv` as one device read per iovec. Streamlx avoids that by reading single-piece spans straight into MLX pool slot memory with zero copy. Multi-piece spans read into a per-thread scratch buffer and copy each piece out (`x[:] = buf[...]`). A full pack forces all 15.5 GB through that scratch copy. Compact keeps all 13.8 GB of 800 KiB weight reads zero-copy and copies only the 1.7 GB of scales and biases.
 
@@ -117,7 +117,9 @@ Earlier pack versions checked each file's device, inode, and change time, which 
 A few limits to keep in mind:
 
 - All local runs used one 36 GiB M4 Max Mac Studio, its 500 GB internal SSD (`AP0512Z`), and one 4 TB OWC Envoy Ultra. A 1 TB+ internal Apple SSD has more NAND channels and may close the gap with TB5.
+- Both secondary cold-cache workloads (154-token Qwen3.8 and 24-token DeepSeek-V4.1) used `n = 2` counterbalanced pairs (four runs each, single prompt). Served compact chat used one run per prompt. Treat those percentages as small-sample measurements.
+- `generate.py` reports `completion_tokens / decode_seconds`, which includes the first token chosen during prefill in the numerator (see [docs/benchmarks.md](benchmarks.md) for the exact accounting).
 - Compact packing needs quantized experts with separate 2D scale or bias tensors (affine, MXFP4, MXFP8, NVFP4). Unquantized float experts have nothing for compact mode to group.
 - Cold CLI benchmarks used `--draft-head none` to isolate SSD reads cleanly. Served runs with Qwen's native draft head enabled are in [docs/benchmarks.md](benchmarks.md).
 
-All scripts, raw per-run JSON receipts, and the 130-test suite are in the repo if you want to measure your own Mac and SSD.
+All scripts, raw per-run JSON receipts, and the 131-test suite are in the repo if you want to measure your own Mac and SSD.

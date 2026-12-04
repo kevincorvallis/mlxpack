@@ -390,4 +390,4 @@ def main():
                               layout=args.layout or "full", progress=progress)
             print(f"Created {pack.path}")
     except (OSError, ValueError, KeyError) as error:
-        parser.exit(1, f"streamlx pack: {error}\n")
+        parser.exit(1, f"{parser.prog}: {error}\n")

@@ -437,6 +437,28 @@ class PackedCheckpoint(unittest.TestCase):
         self.assertIn(f"{pack_size(self.index)} bytes", output.getvalue())
         self.assertFalse(self.dest.exists())
 
+    def test_mlxpack_cli_entry_point_builds_verifies_and_reports_errors(self):
+        base = ["mlxpack", "pack", str(self.model), "--output", str(self.dest)]
+        output = io.StringIO()
+        with patch("sys.argv", base + ["--layout", "compact", "--dry-run"]), \
+                redirect_stdout(output), self.assertRaises(SystemExit) as result:
+            cli.main()
+        self.assertIsNone(result.exception.code)
+        self.assertIn(f"{pack_size(self.index, layout='compact')} bytes", output.getvalue())
+
+        with patch("sys.argv", base + ["--layout", "compact"]), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
+                self.assertRaises(SystemExit) as result:
+            cli.main()
+        self.assertIsNone(result.exception.code)
+
+        errors = io.StringIO()
+        with patch("sys.argv", base + ["--layout", "full", "--verify"]), \
+                redirect_stderr(errors), self.assertRaises(SystemExit) as result:
+            cli.main()
+        self.assertEqual(result.exception.code, 1)
+        self.assertTrue(errors.getvalue().startswith("mlxpack pack:"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,7 @@ Single-piece 800 KiB weight reads go straight into pool slot buffers with zero c
 
 ### Longer decode and a second model family (cold cache)
 
-Two additional cold-cache tests checked whether the gain holds over longer responses and across a second MoE architecture with larger scale and bias rows. Both ran with `--evict-file-cache` in balanced `stock, compact, compact, stock` order. Every run started at 0.00 GB cached and matched every output token and text.
+Two additional cold-cache tests checked whether the gain holds over longer responses and across a second MoE architecture with larger scale and bias rows. Both ran `n = 2` counterbalanced pairs (`stock, compact, compact, stock`, four runs total per model, single prompt) with `--evict-file-cache`. Every run started at 0.00 GB cached and matched every output token and text.
 
 ![Cold-cache read wait reduction and decode throughput gain across Qwen3.8 and DeepSeek-V4.1](cross-model-benchmark.png)
 
@@ -51,7 +51,7 @@ The second test used the 319.18 GiB `DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp` checkp
 
 ### Unified RAM vs. Internal Apple SSD vs. Thunderbolt 5 SSD
 
-A controlled 3-tier test ran `mlx-community/Qwen3-30B-A3B-4bit` (16.01 GiB, 48 layers, 128 experts, 4-bit affine) across unified RAM, the internal SSD (`AP0512Z`), and Thunderbolt 5. Every SSD run used `--budget-gib 2` (~13% of experts resident) and evicted shards and packs before starting (`0.00 GB` via `mincore`). Drives ran interleaved across 12 cold runs. The 1.69 GiB version 3 compact pack built in 1.37 seconds on Thunderbolt 5 and opened after `shutil.copytree` onto the internal SSD volume. All runs across all three tiers produced identical 128-token outputs. [Three-tier measurements](../benchmarks/results/tier-compare-qwen30b-cold.json)
+A controlled 3-tier test ran `mlx-community/Qwen3-30B-A3B-4bit` (16.01 GiB, 48 layers, 128 experts, 4-bit affine) across unified RAM, the internal SSD (`AP0512Z`), and Thunderbolt 5. Every SSD run used `--budget-gib 2` (~13% of experts resident) and evicted shards and packs before starting (`0.00 GB` via `mincore`). Drives ran interleaved across 12 cold runs. The unified RAM row reports four warm steady-state runs after one warmup, avoiding cold Metal JIT and GPU clock ramp. Fresh-process cold resident runs (36.7 tok/s median) remain in the JSON receipt. The 1.69 GiB version 3 compact pack built in 1.37 seconds on Thunderbolt 5 and opened after `shutil.copytree` onto the internal SSD volume. All runs across all three tiers produced identical 128-token outputs. [Three-tier measurements](../benchmarks/results/tier-compare-qwen30b-cold.json)
 
 ![Unified RAM vs Internal Apple SSD vs Thunderbolt 5 SSD on one M4 Max](storage-tiers-benchmark.png)
 
@@ -64,7 +64,7 @@ A controlled 3-tier test ran `mlx-community/Qwen3-30B-A3B-4bit` (16.01 GiB, 48 l
 | Internal Apple SSD (500 GB) · compact v3 | 3.36 GB | 5.08 tok/s | 13.78 s | 4.07 GB/s | 82,390 |
 | Internal Apple SSD (500 GB) · stock | 3.36 GB | 4.52 tok/s | 17.14 s | 3.21 GB/s | 181,363 |
 
-A 6-thread cold `F_NOCACHE` `preadv` sweep (50 KiB to 4 MiB, 4 KiB-aligned random offsets) confirmed why Thunderbolt 5 beat the internal SSD. At 50 KiB, the internal SSD dropped to 1.18 GB/s and Thunderbolt 5 dropped to 1.59 GB/s (+35%). At 300 KiB, they jumped to 5.37 and 5.83 GB/s. Both plateaued near 6.3 GB/s from 1 to 4 MiB. [Block-size sweep measurements](../benchmarks/results/ssd-block-sweep.json)
+A 6-thread cold `F_NOCACHE` `preadv` sweep (50 KiB to 4 MiB, 4 KiB-aligned offsets) confirmed why Thunderbolt 5 beat the internal SSD. It swept a 2 GiB span on the internal SSD and a 63.28 GiB span on TB5. At 50 KiB, the internal SSD dropped to 1.18 GB/s while TB5 held 1.59 GB/s (+35%), despite the 31x wider span. At 300 KiB, they jumped to 5.37 and 5.83 GB/s. Both plateaued near 6.3 GB/s from 1 to 4 MiB. [Block-size sweep measurements](../benchmarks/results/ssd-block-sweep.json)
 
 ## Served coding requests
 
@@ -86,8 +86,8 @@ The compact pack also returned both stock answers byte for byte. The requests to
 Create both packs from the same local checkpoint. Choose new directories with enough free space. The shell variables below stand for your local paths.
 
 ```sh
-streamlx pack "$model" --layout compact --output "$compact"
-streamlx pack "$model" --layout full --output "$full"
+mlxpack pack "$model" --layout compact --output "$compact"
+mlxpack pack "$model" --layout full --output "$full"
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --out bench-runs/layouts
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --evict-file-cache --out bench-runs/layouts-cold
 python benchmarks/compare_pack.py "$model" "$compact" --tokens 256 --evict-file-cache --out bench-runs/qwen-long-cold
