@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 import struct
 import tempfile
 import unittest
@@ -38,6 +39,46 @@ def read_row(location):
     with open(path, "rb") as source:
         source.seek(offset)
         return source.read(size)
+
+
+def legacy_manifest(index, directory, layers, layout):
+    """The version 1 (full) or version 2 (compact) manifest of earlier releases."""
+    def identity(path):
+        info = os.stat(path)
+        return [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
+
+    keys = ("scales", "biases") if layout == "compact" else ("weight", "scales", "biases")
+    records = []
+    for number in sorted(layers):
+        for parts in index.switch_triples(number).values():
+            for key in keys:
+                if key in parts:
+                    loc = parts[key]
+                    records.append((number, loc.name, Path(loc.path).name, loc.abs_start,
+                                    loc.dtype, loc.shape))
+    payload = Path(directory) / "experts.bin"
+    shards = sorted({Path(loc.path) for loc in index.tensors.values()})
+    return {
+        **({"version": 2, "layout": layout} if layout == "compact" else {"version": 1}),
+        "layers": sorted(layers),
+        "payload_bytes": payload.stat().st_size,
+        "layout_sha256": hashlib.sha256(
+            json.dumps(records, separators=(",", ":")).encode()).hexdigest(),
+        "sources": {shard.name: identity(shard) for shard in shards},
+        "payload_stat": identity(payload),
+        "payload_sha256": hashlib.sha256(payload.read_bytes()).hexdigest(),
+    }
+
+
+def flip_byte(path, offset):
+    """Change one byte in place, then restore the file's modification time."""
+    before = os.stat(path)
+    with open(path, "r+b") as target:
+        target.seek(offset, os.SEEK_END if offset < 0 else os.SEEK_SET)
+        byte = target.read(1)
+        target.seek(-1, os.SEEK_CUR)
+        target.write(bytes([byte[0] ^ 1]))
+    os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
 
 
 class PackedCheckpoint(unittest.TestCase):
@@ -99,7 +140,7 @@ class PackedCheckpoint(unittest.TestCase):
                 loc = parts[part]
                 self.assertEqual(read_row(pack.row(loc, 3)), read_row(loc.expert_range(3)))
 
-    def test_compact_mixed_quantization_exact_size_and_legacy_full_pack(self):
+    def test_compact_mixed_quantization_exact_size_and_full_pack(self):
         # Native 4- and 8-bit affine projections and an MXFP4 projection without biases.
         folder = self.root / "mixed"
         folder.mkdir()
@@ -129,8 +170,7 @@ class PackedCheckpoint(unittest.TestCase):
                          [(4, 64, "affine"), (4, 32, "mxfp4"), (8, 64, "affine")])
         full = build_pack(index, self.root / "full")
         full_meta = json.loads((Path(full.path).parent / "manifest.json").read_text())
-        self.assertEqual(full_meta["version"], 1)
-        self.assertNotIn("layout", full_meta)
+        self.assertEqual((full_meta["version"], full_meta["layout"]), (3, "full"))
         self.assertEqual(ExpertPack.open(index, self.root / "full", verify=True).path, full.path)
 
         pack = build_pack(index, self.dest, layout="compact")
@@ -199,7 +239,7 @@ class PackedCheckpoint(unittest.TestCase):
         pack = build_pack(self.index, self.dest, layout="compact")
         manifest = self.dest / "manifest.json"
         original = json.loads(manifest.read_text())
-        self.assertEqual((original["version"], original["layout"]), (2, "compact"))
+        self.assertEqual((original["version"], original["layout"]), (3, "compact"))
         with self.assertRaisesRegex(ValueError, "Expected a full pack"):
             ExpertPack.open(self.index, self.dest, expected_layout="full")
         for delta in ({"version": 1}, {"version": 2.0}, {"layout": "unknown"}, {"layout": "full"},
@@ -265,6 +305,92 @@ class PackedCheckpoint(unittest.TestCase):
         copy.replace(pack.path)
         with self.assertRaises(ValueError):
             ExpertPack.open(self.index, self.dest)
+
+    def test_version_1_and_2_packs_still_open(self):
+        for layout, version in (("full", 1), ("compact", 2)):
+            with self.subTest(layout=layout):
+                dest = self.root / f"legacy-{layout}"
+                build_pack(self.index, dest, layout=layout)
+                legacy = legacy_manifest(self.index, dest, (0, 2), layout)
+                self.assertEqual(legacy["version"], version)
+                (dest / "manifest.json").write_text(json.dumps(legacy))
+                pack = ExpertPack.open(self.index, dest, verify=True, expected_layout=layout)
+                loc = self.index.switch_triples(2)["up_proj"]["scales"]
+                self.assertEqual(read_row(pack.row(loc, 9)), read_row(loc.expert_range(9)))
+
+    def test_version_1_and_2_packs_keep_the_strict_rule_and_name_the_change(self):
+        build_pack(self.index, self.dest)
+        legacy = legacy_manifest(self.index, self.dest, (0, 2), "full")
+        (self.dest / "manifest.json").write_text(json.dumps(legacy))
+        (self.model / "model-1.safetensors").chmod(0o640)
+        with self.assertRaisesRegex(ValueError, r"model-1\.safetensors.*change time"):
+            ExpertPack.open(self.index, self.dest)
+
+    def test_new_packs_record_version_3_and_their_layout(self):
+        for layout in ("full", "compact"):
+            with self.subTest(layout=layout):
+                dest = self.root / f"v3-{layout}"
+                build_pack(self.index, dest, layout=layout)
+                manifest = json.loads((dest / "manifest.json").read_text())
+                self.assertEqual((manifest["version"], manifest["layout"]), (3, layout))
+
+    def test_new_packs_survive_metadata_changes(self):
+        for layout in ("full", "compact"):
+            with self.subTest(layout=layout):
+                dest = self.root / f"metadata-{layout}"
+                pack = build_pack(self.index, dest, layout=layout)
+                for path in (*self.model.iterdir(), Path(pack.path)):
+                    path.chmod(0o600)
+                    path.chmod(0o640)
+                ExpertPack.open(self.index, dest, verify=True)
+
+    def test_new_packs_survive_a_copy_that_keeps_modification_times(self):
+        build_pack(self.index, self.dest, layout="compact")
+        model, dest = self.root / "model-copy", self.root / "pack-copy"
+        shutil.copytree(self.model, model)
+        shutil.copytree(self.dest, dest)
+        index = SafetensorsIndex(model)
+        pack = ExpertPack.open(index, dest, verify=True)
+        self.assertEqual(Path(pack.path), (dest / "experts.bin").resolve())
+        loc = index.switch_triples(0)["gate_proj"]["biases"]
+        self.assertEqual(read_row(pack.row(loc, 3)), read_row(loc.expert_range(3)))
+
+    def test_rewritten_shard_is_rejected_by_name_and_modification_time(self):
+        build_pack(self.index, self.dest)
+        shard = self.model / "model-2.safetensors"
+        shard.write_bytes(shard.read_bytes())
+        with self.assertRaisesRegex(ValueError, r"model-2\.safetensors.*modification time"):
+            ExpertPack.open(self.index, self.dest)
+
+    def test_same_size_edit_with_restored_time_is_rejected_as_content(self):
+        build_pack(self.index, self.dest)
+        flip_byte(self.model / "model-0.safetensors", -1)
+        with self.assertRaisesRegex(ValueError, r"model-0\.safetensors.*\(content\)"):
+            ExpertPack.open(self.index, self.dest)
+
+    def test_edited_payload_with_restored_time_is_rejected_as_content(self):
+        pack = build_pack(self.index, self.dest, layout="compact")
+        flip_byte(pack.path, 0)
+        with self.assertRaisesRegex(ValueError, r"experts\.bin.*\(content\)"):
+            ExpertPack.open(self.index, self.dest)
+
+    def test_large_shard_sample_includes_its_first_and_last_block(self):
+        model = self.root / "large"
+        model.mkdir()
+        shapes = {f"model.layers.0.mlp.switch_mlp.{proj}.{part}": [4, 256, 512]
+                  for proj in ("gate_proj", "up_proj", "down_proj")
+                  for part in ("weight", "scales")}
+        shard = model / "model.safetensors"
+        write_shard(shard, shapes)
+        self.assertGreater(shard.stat().st_size, 3 * 1024 * 1024)
+        header = 8 + struct.unpack("<Q", shard.read_bytes()[:8])[0]
+        for name, offset in (("first", header), ("last", -1)):
+            with self.subTest(block=name):
+                dest = self.root / f"large-{name}"
+                build_pack(SafetensorsIndex(model), dest, layout="compact")
+                flip_byte(shard, offset)
+                with self.assertRaisesRegex(ValueError, r"model\.safetensors.*\(content\)"):
+                    ExpertPack.open(SafetensorsIndex(model), dest)
 
     def test_failed_build_cleans_up_and_keeps_existing_paths(self):
         def stop(*_):
