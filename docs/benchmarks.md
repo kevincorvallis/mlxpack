@@ -34,6 +34,8 @@ Compact cut read wait by 17.7% (3.06–3.31 s vs 3.79–3.99 s for stock). It be
 
 All 18 runs stayed in the medians. Two runs saw swap spikes: group 1 stock (+8.0 GiB swap, 26.75 s wall) and group 2 compact (+2.8 GiB swap). Group 2 was the only block where compact trailed stock on decode speed, though it still cut read wait (3.31 vs 3.81 s). Excluding the prefill-selected first token (`(n - 1) / decode_seconds`) yields 7.31 (stock), 8.03 (compact), and 7.94 tok/s (full) with the same relative gains.
 
+![Run-by-run consistency across all 6 cold-cache permutation groups](permutation-consistency.png)
+
 Single-piece 800 KiB weight reads go straight into pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch. Compact keeps weight reads zero-copy and shares shard pages warmed during prefill. It coalesces only the six small 50 KiB scale and bias rows into one 300 KiB read.
 
 ### Longer decode and a second model family (cold cache)
@@ -71,6 +73,8 @@ A 6-thread cold `F_NOCACHE` `preadv` sweep (50 KiB to 4 MiB, 4 KiB-aligned offse
 ## Served coding requests
 
 Each server loaded the same model with a 24 GiB MLX limit and its native draft head. Each request used greedy decoding and disabled thinking. The two coding prompts had 1,921 and 2,002 tokens. Each response had 128 generated tokens and zero cached prompt tokens.
+
+![Served 2,000-token coding requests and matched-hardware oMLX comparison](served-and-omlx.png)
 
 | Prompt | Run order | Stock response time | Full response time | Stock decode | Full decode |
 | --- | --- | ---: | ---: | ---: | ---: |
