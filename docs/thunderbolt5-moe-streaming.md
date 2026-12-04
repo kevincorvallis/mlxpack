@@ -73,6 +73,10 @@ Across all six permutations of `(stock, compact, full)` (18 cold runs, 0.00 GB c
 
 Compact beat both stock and full on cold read wait in 6 of 6 permutation groups, with zero range overlap against stock. On decode speed, compact beat stock in 5 of 6 groups and tied full (8.20 vs 8.11 tok/s, 3 of 6 groups). It did that with 1/9th the disk space and 6x less build time. Three mechanisms explain why.
 
+![How compact packing removes the 50 KiB SSD cliff while keeping weights zero-copy](packing-architecture.png)
+
+![Run-by-run consistency across all 6 cold-cache permutation groups](permutation-consistency.png)
+
 **Zero-copy weights vs scratch copy-out.** On macOS, `F_NOCACHE` serializes multi-iovec `preadv` as one device read per iovec. Streamlx avoids that by reading single-piece spans straight into MLX pool slot memory with zero copy. Multi-piece spans read into a per-thread scratch buffer and copy each piece out (`x[:] = buf[...]`). A full pack forces all 15.5 GB through that scratch copy. Compact keeps all 13.8 GB of 800 KiB weight reads zero-copy and copies only the 1.7 GB of scales and biases.
 
 **Small-read latency vs Thunderbolt 5 bandwidth.** As the block-size sweep above shows, 800 KiB reads already hit 6.24 GB/s on Thunderbolt 5 and align cleanly to 16 KiB pages. The six scattered 50 KiB scale and bias reads per expert sit at the bottom of the 1.59 GB/s cliff. Compact removes the small-read penalty without duplicating 89% of the model.
@@ -94,6 +98,8 @@ To check longer generation and a second architecture with larger scale and bias 
 ## Cost vs. inference performance (tok/s per $1,000)
 
 Does streaming off a Thunderbolt 5 SSD beat buying unified RAM on price-performance? Using verified late-2026 US Apple Store and OWC prices alongside our runs and published community unified-RAM numbers, the answer splits by scenario:
+
+![Hardware economics: Thunderbolt 5 SSD streaming vs. buying Apple unified RAM](cost-performance.png)
 
 | Hardware configuration (US list, late 2026) | Approx. price | 99 GiB Qwen3.8 decode | Qwen tok/s per $1k | 319 GiB DeepSeek-V4.1 decode | DeepSeek tok/s per $1k |
 | --- | ---: | ---: | ---: | ---: | ---: |

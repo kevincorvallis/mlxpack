@@ -2,6 +2,8 @@
 
 `mlxpack` speeds up SSD streaming for quantized mixture-of-experts (MoE) models on Apple Silicon. It adds expert packing to [Streamlx](https://github.com/srcterm/streamlx/tree/49aa03b). A compact pack groups an expert's small scale and bias rows into one read. The reader still gets the weights from the original checkpoint.
 
+![How compact packing removes the 50 KiB SSD cliff while keeping weights zero-copy](docs/packing-architecture.png)
+
 ## Benchmarks
 
 I ran models up to 319 GiB on a 36 GiB M4 Max Mac Studio with an OWC Envoy Ultra SSD over Thunderbolt 5. I cleared the OS file cache for the checkpoint and pack before each SSD run. Stock Streamlx and the compact pack produced identical output tokens in these tests.
@@ -14,7 +16,11 @@ I ran models up to 319 GiB on a 36 GiB M4 Max Mac Studio with an OWC Envoy Ultra
 
 In the 48-token Qwen test, compact used about one ninth as much extra disk space as the 63.28 GiB full pack. The two packs decoded at about the same speed. Compact spent less time waiting for reads in all six test groups.
 
+![Streaming a 99 GiB MoE model on a 36 GiB Mac over Thunderbolt 5](docs/layout-benchmark.png)
+
 On a separate 16 GiB Qwen model, warm unified memory reached 108.1 tokens/s. With compact packing and a cold file cache, the external SSD reached 6.10 tokens/s and the 500 GB internal SSD reached 5.08 tokens/s.
+
+![Unified RAM vs Internal Apple SSD vs Thunderbolt 5 SSD on one M4 Max](docs/storage-tiers-benchmark.png)
 
 [Benchmark protocol and raw results](docs/benchmarks.md) · [Thunderbolt 5 write-up](docs/thunderbolt5-moe-streaming.md) · [Metal and CUDA study](docs/systems-study.md)
 

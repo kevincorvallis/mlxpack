@@ -1,7 +1,7 @@
 [project]
 name = "mlxpack"
 version = "0.1.0"
-description = "Compact SSD expert packing for MLX MoE streaming on Apple Silicon"
+description = "Faster SSD streaming for quantized MLX MoE models on Apple Silicon."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["mlx-lm>=0.32.1", "mlx-vlm>=0.7.12,<0.8", "numpy"]
