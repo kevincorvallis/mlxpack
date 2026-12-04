@@ -1,0 +1,72 @@
+{
+  "engine_commit": "7a7142b20f012d06e9a351e3ab0bc9b6553b9475",
+  "archive_url": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/7a7142b20f012d06e9a351e3ab0bc9b6553b9475",
+  "archive_sha256": "747471d795cc8c402bd66cf7b5978d3834c8517084701d7faa7e6a2e41b987fc",
+  "source_sha256_expected": "747471d795cc8c402bd66cf7b5978d3834c8517084701d7faa7e6a2e41b987fc",
+  "weight_sha256_expected": "0d2041079673f86d305b3f26f6744446f2f2236b51b49a7115fb6ed503748bd4",
+  "model_verification_log": "control.gguf: OK",
+  "flags": {
+    "CMAKE_BUILD_TYPE": "Release",
+    "CMAKE_CUDA_ARCHITECTURES": "80",
+    "CMAKE_CUDA_COMPILER": "/usr/local/cuda/bin/nvcc",
+    "CMAKE_CUDA_HOST_COMPILER": "/usr/bin/g++-12",
+    "CMAKE_CXX_COMPILER": "/usr/bin/g++-12",
+    "CMAKE_C_COMPILER": "/usr/bin/gcc-12",
+    "GGML_CCACHE": "OFF",
+    "GGML_CUDA": "ON",
+    "LLAMA_BUILD_SERVER": "ON",
+    "LLAMA_OPENSSL": "OFF"
+  },
+  "gxx": "g++-12 (Ubuntu 12.3.0-1ubuntu1~22.04.3) 12.3.0",
+  "cuda": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2025 NVIDIA Corporation\nBuilt on Wed_Apr__9_19:24:57_PDT_2025\nCuda compilation tools, release 12.9, V12.9.41\nBuild cuda_12.9.r12.9/compiler.35813241_0",
+  "cmake": "cmake version 3.22.1",
+  "runner_sha256": {
+    "resident.py": "88ff6bdcfb3ed6c322ee36acfa8aa38c6bf1ed2eb3969416092e373f083656e0",
+    "telemetry.py": "81294fb926b63a8adbf7f82bcd73a117507d435fa4a46b1ae3b24d39a0f1268e",
+    "hardware.py": "6cd7a5158ec99db295f35468705882b8835c8f7f52242308add57ab017cb4e53",
+    "control.json": "529177dad5015af5f0cd2977c451956187a1a392a866be0f8354bc6d51c08477"
+  },
+  "server_sha256": "155b44154aa4ae39cf22e31c0e2163e5b8a27a88c86a35c0ed02907bb402d8bb",
+  "kernel": "Linux 6.8.0-1074-gcp x86_64",
+  "source_image": "deeplearning-platform-release/common-cu129-ubuntu-2204-nvidia-580-v20261125",
+  "shared_libraries": {
+    "libggml-base.so.1.2.0": {
+      "sha256": "5de04a84652c49dd0bfdff7780a525de5e7c67fe71396c97058974dcc85946f5",
+      "size_bytes": 967168
+    },
+    "libggml-cpu.so.1.2.0": {
+      "sha256": "0e8274544e83ce4647c83e8b9f44137ff06ac0ada2385994985227e6ed08da05",
+      "size_bytes": 1601320
+    },
+    "libggml-cuda.so.1.2.0": {
+      "sha256": "18239e7846efd625738c96be9c30a0d0559b8e0ec7d19253b06bffb141e51627",
+      "size_bytes": 80068968
+    },
+    "libggml.so.1.2.0": {
+      "sha256": "898d6966709edc6b3d43fcab6385002c08434e6a95e0b6f2c7733efe68152a2e",
+      "size_bytes": 55616
+    },
+    "libllama-common.so.1.1.1": {
+      "sha256": "cd587dd768f14f387408d25e609a4c831db82dc425493de4369093ab14cd0836",
+      "size_bytes": 6897696
+    },
+    "libllama-server-impl.so": {
+      "sha256": "a135da9d3e2abb31acfcb26b612d2773e0dbc0288c1f87feeca211fb71dd34ff",
+      "size_bytes": 7716984
+    },
+    "libllama.so.1.1.1": {
+      "sha256": "fe0cfb28227a896a3d334d6d088c6622193ffbb592725f9f88cf485404fe2ab1",
+      "size_bytes": 6027736
+    },
+    "libmtmd.so.1.1.1": {
+      "sha256": "055bba66b1293cb7d7a4f7dc6ab990d850d53c0956ae1618822d9ba9bce6f5a1",
+      "size_bytes": 2946720
+    }
+  },
+  "runner_at_primary_build_sha256": {
+    "resident.py": "e378217f4d548d88f8a12b62ad2c80fa8b5efe91a82cb0539bbd070d7b7f9eeb",
+    "telemetry.py": "81294fb926b63a8adbf7f82bcd73a117507d435fa4a46b1ae3b24d39a0f1268e",
+    "hardware.py": "6cd7a5158ec99db295f35468705882b8835c8f7f52242308add57ab017cb4e53",
+    "control.json": "529177dad5015af5f0cd2977c451956187a1a392a866be0f8354bc6d51c08477"
+  }
+}

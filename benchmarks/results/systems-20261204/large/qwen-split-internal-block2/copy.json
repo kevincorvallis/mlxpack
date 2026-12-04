@@ -1,0 +1,9 @@
+{
+  "source_payload_sha256": "c308df5fe777e3e76e062aed9c3d6d274d922386726d24986323b9afcbf92151",
+  "internal_copy_sha256": "c308df5fe777e3e76e062aed9c3d6d274d922386726d24986323b9afcbf92151",
+  "block": 2,
+  "order": [
+    "internal",
+    "external"
+  ]
+}

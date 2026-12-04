@@ -1,0 +1,13 @@
+model: DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp  (343 GB weights)
+[transformers] You are using a model of type `deepseek_v41` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+[load] trunk resident in 3.9s (experts stay on SSD)
+machine RAM: 39 GB  |  expert budget: 3.7 GiB
+
+# First Duplicate Finder
+
+```python
+def first_duplicate(lst):
+    """
+    Returns the first element that
+
+--- 24 tokens in 10.2s = 2.36 tok/s | model 343 GB on 39 GB RAM | peak resident 16.1 GB | hit rate 37.6% | streamed 44.9 GB from SSD ---

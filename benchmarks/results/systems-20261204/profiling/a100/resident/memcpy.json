@@ -1,0 +1,207 @@
+{
+  "method": "Separate Nsight Systems profile. Client NVTX spans include prompt processing and decode; exclude model startup. Sum explicit CUDA memcpy events wholly inside each range. GPU direct loads, mapped host memory transactions and untraced traffic are outside this metric. Copy-activity sums can overlap. Timeline fields union clipped intervals on the same trace clock. Default Nsight graph-level tracing aggregates graph execution into spans. Internal kernel/transfer events may be invisible. Graph spans include time between nodes. Neither uncovered intervals nor graph spans are device occupancy. Uncovered time may include host scheduling, socket handling or other uncaptured activity.",
+  "schema": 1,
+  "requests": [
+    {
+      "range_name": "streamlx-request-0",
+      "duration_ms": 526.735791,
+      "boundary_crossing_copies": 0,
+      "copy_activity": [
+        {
+          "kind": "Host-to-Device",
+          "count": 384,
+          "bytes": 3176144,
+          "sum_copy_ms": 1.286145
+        },
+        {
+          "kind": "Device-to-Host",
+          "count": 64,
+          "bytes": 12877824,
+          "sum_copy_ms": 0.695939
+        },
+        {
+          "kind": "Device-to-Device",
+          "count": 16,
+          "bytes": 131072,
+          "sum_copy_ms": 0.040608
+        }
+      ],
+      "timeline_ms": {
+        "gpu_kernel_union": 15.965582,
+        "explicit_HtoD_union": 1.286145,
+        "kernel_and_HtoD_overlap": 0.0,
+        "kernel_or_HtoD_union": 17.251727,
+        "any_explicit_memcpy_union": 2.022692,
+        "kernel_or_any_explicit_copy_union": 17.988274,
+        "uncovered_by_kernel_or_memcpy": 508.747517,
+        "captured_kernel_events": 1048,
+        "graph_spans": 124,
+        "graph_span_union": 142.245526,
+        "kernel_or_graph_span_union": 158.211108,
+        "explicit_HtoD_overlap_kernel_or_graph_span": 0.0,
+        "traced_gpu_activity_span_union": 160.2338,
+        "uncovered_by_traced_gpu_activity_spans": 366.501991,
+        "top_kernels_by_summed_ms": [
+          {
+            "kernel": "mul_mat_q",
+            "sum_ms": 9.78577
+          },
+          {
+            "kernel": "mul_mat_vec_q",
+            "sum_ms": 1.650754
+          },
+          {
+            "kernel": "mul_mat_q_stream_k_fixup",
+            "sum_ms": 0.881504
+          },
+          {
+            "kernel": "rms_norm_f32",
+            "sum_ms": 0.542337
+          },
+          {
+            "kernel": "quantize_mmq_q8_1",
+            "sum_ms": 0.381249
+          },
+          {
+            "kernel": "mul_mat_vec_f",
+            "sum_ms": 0.333088
+          }
+        ]
+      }
+    },
+    {
+      "range_name": "streamlx-request-1",
+      "duration_ms": 186.099253,
+      "boundary_crossing_copies": 0,
+      "copy_activity": [
+        {
+          "kind": "Host-to-Device",
+          "count": 385,
+          "bytes": 3962576,
+          "sum_copy_ms": 1.290721
+        },
+        {
+          "kind": "Device-to-Host",
+          "count": 80,
+          "bytes": 21004288,
+          "sum_copy_ms": 1.1928
+        },
+        {
+          "kind": "Device-to-Device",
+          "count": 16,
+          "bytes": 131072,
+          "sum_copy_ms": 0.033024
+        }
+      ],
+      "timeline_ms": {
+        "gpu_kernel_union": 13.946956,
+        "explicit_HtoD_union": 1.290721,
+        "kernel_and_HtoD_overlap": 0.0,
+        "kernel_or_HtoD_union": 15.237677,
+        "any_explicit_memcpy_union": 2.516545,
+        "kernel_or_any_explicit_copy_union": 16.463501,
+        "uncovered_by_kernel_or_memcpy": 169.635752,
+        "captured_kernel_events": 1049,
+        "graph_spans": 124,
+        "graph_span_union": 126.084209,
+        "kernel_or_graph_span_union": 140.031165,
+        "explicit_HtoD_overlap_kernel_or_graph_span": 0.0,
+        "traced_gpu_activity_span_union": 142.54771,
+        "uncovered_by_traced_gpu_activity_spans": 43.551543,
+        "top_kernels_by_summed_ms": [
+          {
+            "kernel": "mul_mat_q",
+            "sum_ms": 8.169446
+          },
+          {
+            "kernel": "mul_mat_vec_q",
+            "sum_ms": 1.376033
+          },
+          {
+            "kernel": "mul_mat_q_stream_k_fixup",
+            "sum_ms": 0.715107
+          },
+          {
+            "kernel": "ggml_cuda_batch_copy_kernel",
+            "sum_ms": 0.687809
+          },
+          {
+            "kernel": "rms_norm_f32",
+            "sum_ms": 0.44736
+          },
+          {
+            "kernel": "quantize_mmq_q8_1",
+            "sum_ms": 0.314432
+          }
+        ]
+      }
+    },
+    {
+      "range_name": "streamlx-request-2",
+      "duration_ms": 169.759543,
+      "boundary_crossing_copies": 0,
+      "copy_activity": [
+        {
+          "kind": "Host-to-Device",
+          "count": 384,
+          "bytes": 3176144,
+          "sum_copy_ms": 1.203584
+        },
+        {
+          "kind": "Device-to-Host",
+          "count": 64,
+          "bytes": 12877824,
+          "sum_copy_ms": 0.651596
+        },
+        {
+          "kind": "Device-to-Device",
+          "count": 16,
+          "bytes": 131072,
+          "sum_copy_ms": 0.03168
+        }
+      ],
+      "timeline_ms": {
+        "gpu_kernel_union": 12.757515,
+        "explicit_HtoD_union": 1.203584,
+        "kernel_and_HtoD_overlap": 0.0,
+        "kernel_or_HtoD_union": 13.961099,
+        "any_explicit_memcpy_union": 1.88686,
+        "kernel_or_any_explicit_copy_union": 14.644375,
+        "uncovered_by_kernel_or_memcpy": 155.115168,
+        "captured_kernel_events": 1048,
+        "graph_spans": 124,
+        "graph_span_union": 123.531997,
+        "kernel_or_graph_span_union": 136.289512,
+        "explicit_HtoD_overlap_kernel_or_graph_span": 0.0,
+        "traced_gpu_activity_span_union": 138.176372,
+        "uncovered_by_traced_gpu_activity_spans": 31.583171,
+        "top_kernels_by_summed_ms": [
+          {
+            "kernel": "mul_mat_q",
+            "sum_ms": 7.870631
+          },
+          {
+            "kernel": "mul_mat_vec_q",
+            "sum_ms": 1.327298
+          },
+          {
+            "kernel": "mul_mat_q_stream_k_fixup",
+            "sum_ms": 0.683328
+          },
+          {
+            "kernel": "rms_norm_f32",
+            "sum_ms": 0.425697
+          },
+          {
+            "kernel": "quantize_mmq_q8_1",
+            "sum_ms": 0.301408
+          },
+          {
+            "kernel": "mul_mat_vec_f",
+            "sum_ms": 0.261472
+          }
+        ]
+      }
+    }
+  ]
+}

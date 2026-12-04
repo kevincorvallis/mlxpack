@@ -1,0 +1,167 @@
+{
+  "scope": "entire device, sampled, includes other applications",
+  "target_interval_s": 0.2,
+  "samples": [
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 244,
+      "util_pct": 0.0,
+      "device_used_bytes": 0,
+      "watts": 45.6,
+      "monotonic_s": 974.643772665
+    },
+    {
+      "pcie_tx_KBps": 11816,
+      "pcie_rx_KBps": 35400,
+      "util_pct": 0.0,
+      "device_used_bytes": 6291456,
+      "watts": 46.15,
+      "monotonic_s": 974.8667069745
+    },
+    {
+      "pcie_tx_KBps": 18847,
+      "pcie_rx_KBps": 10253,
+      "util_pct": 0.0,
+      "device_used_bytes": 25165824,
+      "watts": 54.69,
+      "monotonic_s": 975.0488139695
+    },
+    {
+      "pcie_tx_KBps": 7812,
+      "pcie_rx_KBps": 4785,
+      "util_pct": 3.0,
+      "device_used_bytes": 448790528,
+      "watts": 51.79,
+      "monotonic_s": 975.2420948614999
+    },
+    {
+      "pcie_tx_KBps": 439,
+      "pcie_rx_KBps": 292,
+      "util_pct": 0.0,
+      "device_used_bytes": 448790528,
+      "watts": 51.46,
+      "monotonic_s": 975.441370578
+    },
+    {
+      "pcie_tx_KBps": 548144,
+      "pcie_rx_KBps": 4866162,
+      "util_pct": 0.0,
+      "device_used_bytes": 4603248640,
+      "watts": 52.33,
+      "monotonic_s": 975.6417459485
+    },
+    {
+      "pcie_tx_KBps": 557128,
+      "pcie_rx_KBps": 4772998,
+      "util_pct": 38.0,
+      "device_used_bytes": 4603248640,
+      "watts": 52.33,
+      "monotonic_s": 975.842264334
+    },
+    {
+      "pcie_tx_KBps": 541699,
+      "pcie_rx_KBps": 4813574,
+      "util_pct": 38.0,
+      "device_used_bytes": 4603248640,
+      "watts": 52.33,
+      "monotonic_s": 976.0425130255
+    },
+    {
+      "pcie_tx_KBps": 549218,
+      "pcie_rx_KBps": 4623925,
+      "util_pct": 38.0,
+      "device_used_bytes": 4603248640,
+      "watts": 52.33,
+      "monotonic_s": 976.2429256255
+    },
+    {
+      "pcie_tx_KBps": 538720,
+      "pcie_rx_KBps": 4868310,
+      "util_pct": 38.0,
+      "device_used_bytes": 4603248640,
+      "watts": 52.33,
+      "monotonic_s": 976.4428019065
+    },
+    {
+      "pcie_tx_KBps": 1855,
+      "pcie_rx_KBps": 244,
+      "util_pct": 23.0,
+      "device_used_bytes": 5028970496,
+      "watts": 52.67,
+      "monotonic_s": 976.6429198535
+    },
+    {
+      "pcie_tx_KBps": 732,
+      "pcie_rx_KBps": 43359,
+      "util_pct": 8.0,
+      "device_used_bytes": 5031067648,
+      "watts": 51.79,
+      "monotonic_s": 976.8435019584999
+    },
+    {
+      "pcie_tx_KBps": 732,
+      "pcie_rx_KBps": 292,
+      "util_pct": 1.0,
+      "device_used_bytes": 5052039168,
+      "watts": 51.79,
+      "monotonic_s": 977.0427360705
+    },
+    {
+      "pcie_tx_KBps": 79199,
+      "pcie_rx_KBps": 15136,
+      "util_pct": 13.0,
+      "device_used_bytes": 5054136320,
+      "watts": 112.39,
+      "monotonic_s": 977.243638232
+    },
+    {
+      "pcie_tx_KBps": 90576,
+      "pcie_rx_KBps": 18750,
+      "util_pct": 80.0,
+      "device_used_bytes": 5054136320,
+      "watts": 172.21,
+      "monotonic_s": 977.443478887
+    },
+    {
+      "pcie_tx_KBps": 101269,
+      "pcie_rx_KBps": 17236,
+      "util_pct": 82.0,
+      "device_used_bytes": 5054136320,
+      "watts": 179.26,
+      "monotonic_s": 977.6442350469999
+    },
+    {
+      "pcie_tx_KBps": 101123,
+      "pcie_rx_KBps": 16699,
+      "util_pct": 82.0,
+      "device_used_bytes": 5054136320,
+      "watts": 179.59,
+      "monotonic_s": 977.8435674990001
+    },
+    {
+      "pcie_tx_KBps": 61718,
+      "pcie_rx_KBps": 58496,
+      "util_pct": 82.0,
+      "device_used_bytes": 5054136320,
+      "watts": 185.17,
+      "monotonic_s": 978.043287589
+    },
+    {
+      "pcie_tx_KBps": 537,
+      "pcie_rx_KBps": 292,
+      "util_pct": 83.0,
+      "device_used_bytes": 4932501504,
+      "watts": 126.52,
+      "monotonic_s": 978.2442889815
+    },
+    {
+      "pcie_tx_KBps": 390,
+      "pcie_rx_KBps": 244,
+      "util_pct": 71.0,
+      "device_used_bytes": 0,
+      "watts": 75.87,
+      "monotonic_s": 978.463391604
+    }
+  ],
+  "errors": []
+}

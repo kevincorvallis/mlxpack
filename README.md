@@ -7,11 +7,13 @@ On a 36 GiB M4 Max Mac Studio (500 GB internal SSD) with an 80 Gb/s Thunderbolt 
 - **99 GiB `Qwen3.8-Flash-Next` (2.7x RAM)** runs in **13.0 GB peak MLX memory** at **8.20 tok/s** cold (9.83 tok/s OS cache). Served with native drafting, it hits 12.3 to 15.3 tok/s.
 - **319 GiB `DeepSeek-V4.1-Flash` (8.9x RAM)** runs in **16.1 GB peak MLX memory** at **2.17 tok/s** cold. It sustains **5.76 GB/s** of random expert reads over Thunderbolt 5.
 - **Three-tier test on 16 GiB `Qwen3-30B-A3B-4bit`:** Unified RAM hit **108.1 tok/s** vs **6.10 tok/s** on TB5 compact (17.7x gap). External TB5 beat the 500 GB internal Apple SSD by **+19% to +20%** (6.10 vs 5.08 tok/s compact, 5.38 vs 4.52 tok/s stock).
-- **Compact beats full packing:** Packing only **7.03 GiB** of scales and biases beat packing all **63.28 GiB** of Qwen weights in 6 of 6 cold groups.
+- **Compact reduced read wait:** Packing **7.03 GiB** of scales and biases gave shorter fetch times than the **63.28 GiB** full pack in all six cold groups. Compact decoded faster in three of six.
 
 This fork builds on Ian Hubbard's [Streamlx](https://github.com/srcterm/streamlx/tree/4d5b997a1a45057ee24b725ef5474c2329779575) (`4d5b997`) as a standalone benchmark repo while upstream lands its P1 and P3 refactors ([PR #23](https://github.com/srcterm/streamlx/pull/23), [PR #24](https://github.com/srcterm/streamlx/pull/24)). The core runtime change spans about 35 lines across `reader.py`, `pool.py`, and `cli.py`, plus a standalone `expert_pack.py`. Weights, routers, and MLX kernels stay untouched, so every layout matches stock Streamlx token for token.
 
 Read the full write-up (including cost per tok/s): [Running 99 GiB and 319 GiB MoE models on a 36 GiB Mac over Thunderbolt 5](docs/thunderbolt5-moe-streaming.md).
+
+The [Metal and CUDA study](docs/systems-study.md) compares identical OLMoE weights across three accelerators and measures cold and primed expert streaming on the Mac.
 
 ## Unified RAM vs. Internal SSD vs. Thunderbolt 5 SSD
 
@@ -33,7 +35,7 @@ A quantized MoE checkpoint scatters each expert's weights, scales, and biases ac
 
 A **full pack** (63.28 GiB) copies all nine rows into one 2.64 MiB read (**4.58 GB/s**). A **compact pack** (7.03 GiB) packs only the six 50 KiB scale and bias rows into one 300 KiB read (**4.81 GB/s**). It leaves the 800 KiB weights in the original shards.
 
-Compact beats full even from a verified cold file cache (`--evict-file-cache`, `msync(MS_INVALIDATE)`, 0.00 GB cached via `mincore`):
+Compact had shorter read waits than full with a verified cold file cache (`--evict-file-cache`, `msync(MS_INVALIDATE)`, 0.00 GB cached via `mincore`):
 
 - **Zero-copy weights vs scratch copy-out:** Single-piece 800 KiB weight reads go straight into MLX pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch.
 - **Small-read latency vs TB5 bandwidth:** Over PCIe 4.0 x4 on Thunderbolt 5, 800 KiB reads already hit 6.24 GB/s on exact 16 KiB pages. The six unaligned 50 KiB reads per expert drop to 1.59 GB/s.

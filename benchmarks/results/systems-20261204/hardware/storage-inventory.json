@@ -1,0 +1,41 @@
+{
+  "volumes": [
+    {
+      "label": "internal",
+      "physical": {
+        "MediaName": "APPLE SSD AP0512Z",
+        "BusProtocol": "Apple Fabric",
+        "DeviceIdentifier": "disk0",
+        "TotalSize": 500277792768,
+        "Internal": true,
+        "ParentWholeDisk": "disk0",
+        "SolidState": true
+      },
+      "capacity_bytes": 494384795648,
+      "free_to_user_bytes": 55640223744,
+      "filesystem": "apfs"
+    },
+    {
+      "label": "envoy",
+      "physical": {
+        "MediaName": "OWC Aura Ultra IV 4TB",
+        "BusProtocol": "PCI-Express",
+        "DeviceIdentifier": "disk8",
+        "TotalSize": 4000787030016,
+        "Internal": false,
+        "ParentWholeDisk": "disk8",
+        "SolidState": true
+      },
+      "capacity_bytes": 4000577273856,
+      "free_to_user_bytes": 1966856581120,
+      "filesystem": "apfs"
+    }
+  ],
+  "external_link": [
+    {
+      "_name": "Envoy Ultra",
+      "device_name_key": "Envoy Ultra",
+      "vendor_name_key": "Other World Computing"
+    }
+  ]
+}

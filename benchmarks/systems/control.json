@@ -1,0 +1,22 @@
+{
+  "role": "resident cross-platform MoE control",
+  "repo_id": "allenai/OLMoE-1B-7B-0125-GGUF",
+  "revision": "b8453f3c06477f3efc002ff89f2c3c149ffbeec1",
+  "filename": "OLMoE-1B-7B-0125-Q4_K_M.gguf",
+  "quantization": "Q4_K_M",
+  "size_bytes": 4213512256,
+  "sha256": "0d2041079673f86d305b3f26f6744446f2f2236b51b49a7115fb6ed503748bd4",
+  "url": "https://huggingface.co/allenai/OLMoE-1B-7B-0125-GGUF/resolve/b8453f3c06477f3efc002ff89f2c3c149ffbeec1/OLMoE-1B-7B-0125-Q4_K_M.gguf",
+  "source_model": "allenai/OLMoE-1B-7B-0125",
+  "source_card_revision_observed": "9b0c1aa87e34a20052389dce1f0cf01da783f654",
+  "source_license": "Apache-2.0",
+  "gguf_license_note": "Allen AI's GGUF card points to the base model and omits a separate license field. The converter commit and original source revision used for the conversion are unstated.",
+  "engine": "ggml-org/llama.cpp",
+  "engine_commit": "7a7142b20f012d06e9a351e3ab0bc9b6553b9475",
+  "engine_license": "MIT",
+  "source_context_limit": 4096,
+  "experts_per_layer": 64,
+  "experts_used_per_token": 8,
+  "layers": 16,
+  "metadata_check": "2026-12-04"
+}

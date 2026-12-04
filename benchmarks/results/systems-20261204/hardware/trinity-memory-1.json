@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:16:00.189424+00:00",
+  "host": {
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 14,
+    "hostname": "trinity",
+    "machdep.cpu.brand_string": "Apple M4 Max",
+    "hw.memsize": "38654705664",
+    "hw.physicalcpu": "14",
+    "hw.model": "Mac16,9",
+    "gpus": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "sppci_cores": "32"
+      }
+    ]
+  },
+  "parameters": {
+    "storage_dir": null,
+    "read_file": null,
+    "sections": "cpu,gpu",
+    "file_mib": 1024,
+    "mem_mib": 512,
+    "gpu_mib": 512,
+    "seconds": 3.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "trinity-memory-1.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      17.1923828125,
+      10.32080078125,
+      9.0234375
+    ],
+    "cpu_sample": "CPU usage: 34.84% user, 29.77% sys, 35.38% idle ",
+    "top_processes_snapshot": [
+      {
+        "process": "com.apple.appkit.xpc.openAndSavePanelService",
+        "pcpu": 138.0
+      },
+      {
+        "process": "DeviceFS",
+        "pcpu": 131.0
+      },
+      {
+        "process": "fskitd",
+        "pcpu": 68.9
+      },
+      {
+        "process": "fileproviderd",
+        "pcpu": 38.6
+      },
+      {
+        "process": "(pairedsyncd)",
+        "pcpu": 36.0
+      }
+    ]
+  },
+  "cpu": {
+    "method": "libc memmove, disjoint ranges; source and destination each have buffer_bytes",
+    "buffer_bytes": 536870912,
+    "runs": [
+      {
+        "workers": 1,
+        "bytes_copied": 181999239168,
+        "seconds": 3.0045461670088116,
+        "payload_GBps": 60.574618944594256,
+        "logical_read_plus_write_GBps": 121.14923788918851
+      },
+      {
+        "workers": 8,
+        "bytes_copied": 354267693056,
+        "seconds": 3.0026312500122003,
+        "payload_GBps": 117.98574768532119,
+        "logical_read_plus_write_GBps": 235.97149537064237
+      }
+    ],
+    "status": "measured"
+  },
+  "gpu": {
+    "device": "Apple M4 Max",
+    "unified_memory": true,
+    "buffer_bytes": 536870912,
+    "method": "Metal blit between shared buffers with command completion per copy",
+    "runs": {
+      "device_to_device": {
+        "payload_GBps": 138.00071122734184,
+        "logical_read_plus_write_GBps": 276.0014224546837,
+        "seconds": 3.003349333332153,
+        "copies": 772
+      }
+    },
+    "status": "measured"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "host": "M4 Max",
+  "placement": "expert-cache (default repack)",
+  "reason": "The requested 256 MiB GPU expert cache was disabled with default CPU weight repacking.",
+  "requested_args": [
+    "--cpu-moe",
+    "--moe-cache-mib",
+    "256"
+  ],
+  "weight_repack_disabled": false,
+  "source": "server.log",
+  "observed": "0.01.784.857 W impl: no layer has all of its experts in host memory, MoE cache is disabled",
+  "included_timing_runs": 0,
+  "log_sha256": "812a8915c2c99864d9e07b1a979f6e8588c06b6cb6433adfa80a5be8ef223095",
+  "reproduce": "Run benchmarks/systems/resident.py --placement expert-cache using the pinned Metal binary and GGUF. Keep the default repack setting. The runner rejects a disabled cache."
+}

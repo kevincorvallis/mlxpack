@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:19:43.984653+00:00",
+  "host": {
+    "os": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "architecture": "arm64",
+    "logical_cpus": 14,
+    "hostname": "trinity",
+    "machdep.cpu.brand_string": "Apple M4 Max",
+    "hw.memsize": "38654705664",
+    "hw.physicalcpu": "14",
+    "hw.model": "Mac16,9",
+    "gpus": [
+      {
+        "sppci_model": "Apple M4 Max",
+        "sppci_cores": "32"
+      }
+    ]
+  },
+  "parameters": {
+    "storage_dir": "/Volumes/OWC Envoy Ultra/[benchmark directory]",
+    "read_file": null,
+    "sections": "storage",
+    "file_mib": 2048,
+    "mem_mib": 256,
+    "gpu_mib": 256,
+    "seconds": 16.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "trinity-envoy-3.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      11.39697265625,
+      11.07275390625,
+      9.65185546875
+    ],
+    "cpu_sample": "CPU usage: 25.75% user, 27.15% sys, 47.9% idle ",
+    "top_processes_snapshot": [
+      {
+        "process": "DeviceFS",
+        "pcpu": 180.9
+      },
+      {
+        "process": "du",
+        "pcpu": 83.1
+      },
+      {
+        "process": "Anki",
+        "pcpu": 72.4
+      },
+      {
+        "process": "fskitd",
+        "pcpu": 44.4
+      },
+      {
+        "process": "WindowServer",
+        "pcpu": 20.4
+      }
+    ]
+  },
+  "storage": {
+    "storage": {
+      "volume": {
+        "DeviceIdentifier": "disk9s1",
+        "DeviceBlockSize": 4096,
+        "BusProtocol": "PCI-Express",
+        "MediaName": "",
+        "SolidState": true,
+        "FilesystemType": "apfs",
+        "Internal": false,
+        "TotalSize": 4000577273856,
+        "APFSPhysicalStores": [
+          {
+            "APFSPhysicalStore": "disk8s2"
+          }
+        ],
+        "ParentWholeDisk": "disk9"
+      },
+      "physical_disks": [
+        {
+          "DeviceIdentifier": "disk8",
+          "DeviceBlockSize": 512,
+          "BusProtocol": "PCI-Express",
+          "MediaName": "OWC Aura Ultra IV 4TB",
+          "SolidState": true,
+          "Internal": false,
+          "TotalSize": 4000787030016,
+          "ParentWholeDisk": "disk8"
+        }
+      ]
+    },
+    "tested_directory": "/Volumes/OWC Envoy Ultra/[benchmark directory]",
+    "source_kind": "fresh random fixture",
+    "file_bytes": 2147483648,
+    "cache_bypass": "F_NOCACHE + F_RDAHEAD disabled",
+    "alignment_bytes": 4096,
+    "cold_validation": "OS process read-byte counter; device, hypervisor and provider caches are unobserved",
+    "sequential": {
+      "burst": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 1.000414667010773,
+        "operations": 1351,
+        "bytes_read": 5666504704,
+        "GBps": 5.664155965377285,
+        "IOPS": 1350.4400170748913,
+        "process_storage_read_bytes": 5666504704,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      "sustained": {
+        "block_bytes": 4194304,
+        "queue_depth_limit": 1,
+        "seconds": 16.00014733397984,
+        "operations": 21532,
+        "bytes_read": 90311753728,
+        "GBps": 5.644432631954775,
+        "IOPS": 1345.73760794515,
+        "process_storage_read_bytes": 90311753728,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    },
+    "random": [
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 1,
+        "seconds": 1.000054458010709,
+        "operations": 15928,
+        "bytes_read": 65241088,
+        "GBps": 0.06523753529360436,
+        "IOPS": 15927.132640040127,
+        "process_storage_read_bytes": 65241088,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 4096,
+        "queue_depth_limit": 8,
+        "seconds": 1.000172375002876,
+        "operations": 100378,
+        "bytes_read": 411148288,
+        "GBps": 0.4110774285270754,
+        "IOPS": 100360.70032399302,
+        "process_storage_read_bytes": 411148288,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 1,
+        "seconds": 1.0001556249917485,
+        "operations": 7104,
+        "bytes_read": 1862270976,
+        "GBps": 1.8619812051903064,
+        "IOPS": 7102.894612084604,
+        "process_storage_read_bytes": 1862270976,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 262144,
+        "queue_depth_limit": 8,
+        "seconds": 1.000308041984681,
+        "operations": 24138,
+        "bytes_read": 6327631872,
+        "GBps": 6.325683295963048,
+        "IOPS": 24130.566772319977,
+        "process_storage_read_bytes": 6327631872,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 1,
+        "seconds": 1.00045720799244,
+        "operations": 1867,
+        "bytes_read": 5161881600,
+        "GBps": 5.159522625018666,
+        "IOPS": 1866.1467827758486,
+        "process_storage_read_bytes": 5161881600,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      },
+      {
+        "block_bytes": 2764800,
+        "queue_depth_limit": 8,
+        "seconds": 1.002196665998781,
+        "operations": 2292,
+        "bytes_read": 6336921600,
+        "GBps": 6.323032010573169,
+        "IOPS": 2286.9762769723557,
+        "process_storage_read_bytes": 6336921600,
+        "storage_to_requested_ratio": 1.0,
+        "storage_reads_confirmed_90pct": true
+      }
+    ],
+    "status": "measured"
+  }
+}

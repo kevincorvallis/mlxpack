@@ -1,0 +1,62 @@
+{
+  "collectedUTC": "2026-12-04T15:14:27.586524+00:00",
+  "instances": [
+    {
+      "zone": "us-central1-c",
+      "status": "TERMINATED",
+      "machineType": "g2-standard-16",
+      "guestCpus": 16,
+      "memoryMb": 65536,
+      "accelerators": [
+        {
+          "name": "nvidia-l4",
+          "count": 1
+        }
+      ],
+      "disks": [
+        {
+          "sizeGb": "250",
+          "type": "pd-balanced",
+          "status": "READY",
+          "boot": true
+        }
+      ],
+      "scheduling": {
+        "provisioningModel": "STANDARD"
+      },
+      "autoStopDeferral": null,
+      "hasExternalIP": false,
+      "label": "L4"
+    },
+    {
+      "zone": "us-central1-c",
+      "status": "TERMINATED",
+      "machineType": "a2-highgpu-1g",
+      "guestCpus": 12,
+      "memoryMb": 87040,
+      "accelerators": [
+        {
+          "name": "nvidia-tesla-a100",
+          "count": 1
+        }
+      ],
+      "disks": [
+        {
+          "sizeGb": "200",
+          "type": "pd-balanced",
+          "status": "READY",
+          "boot": true
+        }
+      ],
+      "scheduling": {
+        "provisioningModel": "STANDARD"
+      },
+      "autoStopDeferral": null,
+      "hasExternalIP": false,
+      "label": "A100"
+    }
+  ],
+  "initialStatusBeforeTests": "TERMINATED for both",
+  "documentedAutoStop": "Hourly cleanup after 12 hours of uptime, unless deferred. Deployment not independently checked.",
+  "testOutcome": "Both zonal starts failed with ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS. Both ended TERMINATED. No instance benchmark ran."
+}

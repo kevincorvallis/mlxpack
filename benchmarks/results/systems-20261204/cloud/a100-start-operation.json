@@ -1,0 +1,16 @@
+[
+  {
+    "endTime": "2026-12-04T07:14:46.883-08:00",
+    "error": {
+      "errors": [
+        {
+          "code": "ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS",
+          "message": "The zone 'zones/us-central1-c' does not have enough resources available to fulfill the request.  'NULL:0/NULL:0/NULL:0 (state:STOCKOUT, sub-state:STOCKOUT, resource type:compute)'."
+        }
+      ]
+    },
+    "insertTime": "2026-12-04T07:14:39.167-08:00",
+    "operationType": "start",
+    "status": "DONE"
+  }
+]

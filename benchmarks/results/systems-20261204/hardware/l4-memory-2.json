@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "utc": "2026-12-04T15:42:06.148668+00:00",
+  "host": {
+    "os": "Linux-6.8.0-1074-gcp-x86_64-with-glibc2.35",
+    "architecture": "x86_64",
+    "logical_cpus": 16,
+    "hostname": "temporary-l4",
+    "memory_total": "MemTotal:       65841356 kB",
+    "cpu": {
+      "Model name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+      "Core(s) per socket": "8",
+      "Socket(s)": "1",
+      "Hypervisor vendor": "KVM",
+      "L1d cache": "256 KiB (8 instances)",
+      "L2 cache": "8 MiB (8 instances)",
+      "L3 cache": "38.5 MiB (1 instance)",
+      "NUMA node(s)": "1"
+    },
+    "available_logical_cpus": 16,
+    "nvidia_smi": "index, name, memory.total [MiB], driver_version, pci.bus_id, pcie.link.gen.max, pcie.link.width.max\n0, NVIDIA L4, 23034 MiB, 580.178.04, 00000000:00:03.0, 3, 16"
+  },
+  "parameters": {
+    "storage_dir": "/benchmark",
+    "read_file": null,
+    "sections": "cpu,gpu",
+    "random_only": false,
+    "throughput_only": false,
+    "file_mib": 1024,
+    "mem_mib": 512,
+    "gpu_mib": 512,
+    "seconds": 3.0,
+    "block_bytes": [
+      4096,
+      262144,
+      2764800
+    ],
+    "out": "evidence/compute-trial-2.json"
+  },
+  "baseline": {
+    "load_average_1_5_15m": [
+      1.97314453125,
+      3.67431640625,
+      3.87939453125
+    ],
+    "idle_pct": 99.94,
+    "top_processes_snapshot": [
+      {
+        "process": "background security agent",
+        "pcpu": 9.2
+      },
+      {
+        "process": "python3",
+        "pcpu": 5.0
+      },
+      {
+        "process": "systemd",
+        "pcpu": 0.5
+      },
+      {
+        "process": "snapd",
+        "pcpu": 0.2
+      },
+      {
+        "process": "u32:1-events_unbound",
+        "pcpu": 0.1
+      }
+    ]
+  },
+  "cpu": {
+    "method": "libc memmove, disjoint ranges; source and destination each have buffer_bytes",
+    "buffer_bytes": 536870912,
+    "runs": [
+      {
+        "workers": 1,
+        "bytes_copied": 16106127360,
+        "seconds": 3.006606674000068,
+        "payload_GBps": 5.356911996264542,
+        "logical_read_plus_write_GBps": 10.713823992529084
+      },
+      {
+        "workers": 8,
+        "bytes_copied": 117574729728,
+        "seconds": 3.0130803070001093,
+        "payload_GBps": 39.02143910829249,
+        "logical_read_plus_write_GBps": 78.04287821658498
+      }
+    ],
+    "status": "measured"
+  },
+  "gpu": {
+    "method": "CUDA memcpy async with synchronization per copy; pinned host memory",
+    "device": "NVIDIA L4",
+    "buffer_bytes": 536870912,
+    "runs": {
+      "device_to_device": {
+        "payload_GBps": 115.54955438092378,
+        "seconds": 3.0014707629998156,
+        "copies": 646,
+        "logical_read_plus_write_GBps": 231.09910876184756
+      },
+      "host_to_device": {
+        "payload_GBps": 12.35035206288098,
+        "seconds": 3.042906278999908,
+        "copies": 70
+      },
+      "device_to_host": {
+        "payload_GBps": 13.176517264751281,
+        "seconds": 3.0150947090000955,
+        "copies": 74
+      }
+    },
+    "status": "measured"
+  }
+}

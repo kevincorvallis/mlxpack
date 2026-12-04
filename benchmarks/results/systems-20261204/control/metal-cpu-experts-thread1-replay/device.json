@@ -1,0 +1,547 @@
+{
+  "scope": "entire device, sampled, includes other applications",
+  "target_interval_s": 0.2,
+  "samples": [
+    {
+      "util_pct": 78,
+      "system_watts": 87.2773666381836,
+      "device_used_bytes": 8510062592,
+      "monotonic_s": 151599.323037958
+    },
+    {
+      "util_pct": 85,
+      "system_watts": 87.2773666381836,
+      "device_used_bytes": 6413221888,
+      "monotonic_s": 151599.45415668748
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 87.2773666381836,
+      "device_used_bytes": 6620823552,
+      "monotonic_s": 151599.6596577285
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 87.2773666381836,
+      "device_used_bytes": 6621560832,
+      "monotonic_s": 151599.8616503125
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 88.4005126953125,
+      "device_used_bytes": 6606569472,
+      "monotonic_s": 151600.06656474952
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 88.4005126953125,
+      "device_used_bytes": 6601900032,
+      "monotonic_s": 151600.265402583
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 88.4005126953125,
+      "device_used_bytes": 6361923584,
+      "monotonic_s": 151600.4712773745
+    },
+    {
+      "util_pct": 76,
+      "system_watts": 88.4005126953125,
+      "device_used_bytes": 6596182016,
+      "monotonic_s": 151600.67407516652
+    },
+    {
+      "util_pct": 55,
+      "system_watts": 88.4005126953125,
+      "device_used_bytes": 6581551104,
+      "monotonic_s": 151600.923527583
+    },
+    {
+      "util_pct": 74,
+      "system_watts": 97.91283416748047,
+      "device_used_bytes": 6558679040,
+      "monotonic_s": 151601.084331812
+    },
+    {
+      "util_pct": 73,
+      "system_watts": 97.91283416748047,
+      "device_used_bytes": 7633125376,
+      "monotonic_s": 151601.29713324952
+    },
+    {
+      "util_pct": 78,
+      "system_watts": 97.91283416748047,
+      "device_used_bytes": 6694567936,
+      "monotonic_s": 151601.48906829098
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 97.91283416748047,
+      "device_used_bytes": 7596834816,
+      "monotonic_s": 151601.8182381455
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 63.564971923828125,
+      "device_used_bytes": 7750238208,
+      "monotonic_s": 151602.082897958
+    },
+    {
+      "util_pct": 37,
+      "system_watts": 63.564971923828125,
+      "device_used_bytes": 9011544064,
+      "monotonic_s": 151602.2377013535
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 63.564971923828125,
+      "device_used_bytes": 8956198912,
+      "monotonic_s": 151602.4274654375
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 63.564971923828125,
+      "device_used_bytes": 9019490304,
+      "monotonic_s": 151602.632000104
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 63.564971923828125,
+      "device_used_bytes": 8683110400,
+      "monotonic_s": 151602.8372916245
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 91.67253875732422,
+      "device_used_bytes": 8959541248,
+      "monotonic_s": 151603.0610096245
+    },
+    {
+      "util_pct": 58,
+      "system_watts": 91.67253875732422,
+      "device_used_bytes": 8215937024,
+      "monotonic_s": 151603.2690166875
+    },
+    {
+      "util_pct": 16,
+      "system_watts": 91.67253875732422,
+      "device_used_bytes": 7746437120,
+      "monotonic_s": 151603.45464104152
+    },
+    {
+      "util_pct": 34,
+      "system_watts": 91.67253875732422,
+      "device_used_bytes": 6562873344,
+      "monotonic_s": 151603.654162812
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 91.67253875732422,
+      "device_used_bytes": 7559069696,
+      "monotonic_s": 151603.84773349948
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 96.4012222290039,
+      "device_used_bytes": 7628554240,
+      "monotonic_s": 151604.058243791
+    },
+    {
+      "util_pct": 85,
+      "system_watts": 96.4012222290039,
+      "device_used_bytes": 8345763840,
+      "monotonic_s": 151604.2600136035
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 96.4012222290039,
+      "device_used_bytes": 8340127744,
+      "monotonic_s": 151604.462621375
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 96.4012222290039,
+      "device_used_bytes": 9902522368,
+      "monotonic_s": 151604.677381958
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 96.4012222290039,
+      "device_used_bytes": 8413921280,
+      "monotonic_s": 151604.8705892705
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 91.9669189453125,
+      "device_used_bytes": 8289894400,
+      "monotonic_s": 151605.0775886245
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 91.9669189453125,
+      "device_used_bytes": 8002617344,
+      "monotonic_s": 151605.2801436035
+    },
+    {
+      "util_pct": 79,
+      "system_watts": 91.9669189453125,
+      "device_used_bytes": 8413118464,
+      "monotonic_s": 151605.496685312
+    },
+    {
+      "util_pct": 85,
+      "system_watts": 91.9669189453125,
+      "device_used_bytes": 7911718912,
+      "monotonic_s": 151605.6877131245
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 91.9669189453125,
+      "device_used_bytes": 10188668928,
+      "monotonic_s": 151605.8962532705
+    },
+    {
+      "util_pct": 29,
+      "system_watts": 93.80580139160156,
+      "device_used_bytes": 9656205312,
+      "monotonic_s": 151606.113262729
+    },
+    {
+      "util_pct": 78,
+      "system_watts": 93.80580139160156,
+      "device_used_bytes": 8306212864,
+      "monotonic_s": 151606.2932680625
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 93.80580139160156,
+      "device_used_bytes": 7967113216,
+      "monotonic_s": 151606.496871666
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 93.80580139160156,
+      "device_used_bytes": 7117766656,
+      "monotonic_s": 151606.69924375002
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 93.80580139160156,
+      "device_used_bytes": 7500251136,
+      "monotonic_s": 151606.9014493125
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 100.7690658569336,
+      "device_used_bytes": 7529103360,
+      "monotonic_s": 151607.100826333
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 100.7690658569336,
+      "device_used_bytes": 7699316736,
+      "monotonic_s": 151607.3076691245
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 100.7690658569336,
+      "device_used_bytes": 7706476544,
+      "monotonic_s": 151607.508358541
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 100.7690658569336,
+      "device_used_bytes": 7710162944,
+      "monotonic_s": 151607.7187998955
+    },
+    {
+      "util_pct": 79,
+      "system_watts": 100.7690658569336,
+      "device_used_bytes": 9873047552,
+      "monotonic_s": 151607.9424086665
+    },
+    {
+      "util_pct": 15,
+      "system_watts": 98.2889404296875,
+      "device_used_bytes": 9200713728,
+      "monotonic_s": 151608.140109958
+    },
+    {
+      "util_pct": 24,
+      "system_watts": 98.2889404296875,
+      "device_used_bytes": 7335510016,
+      "monotonic_s": 151608.32568404102
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 98.2889404296875,
+      "device_used_bytes": 7341604864,
+      "monotonic_s": 151608.529593541
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 98.2889404296875,
+      "device_used_bytes": 7367835648,
+      "monotonic_s": 151608.7300916035
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 98.2889404296875,
+      "device_used_bytes": 7249739776,
+      "monotonic_s": 151608.9538283745
+    },
+    {
+      "util_pct": 82,
+      "system_watts": 109.7598876953125,
+      "device_used_bytes": 7272267776,
+      "monotonic_s": 151609.14306708297
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 109.7598876953125,
+      "device_used_bytes": 7380467712,
+      "monotonic_s": 151609.34378241602
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 109.7598876953125,
+      "device_used_bytes": 7366623232,
+      "monotonic_s": 151609.5418847705
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 109.7598876953125,
+      "device_used_bytes": 7361003520,
+      "monotonic_s": 151609.749230541
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 109.7598876953125,
+      "device_used_bytes": 6081478656,
+      "monotonic_s": 151609.9512551665
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 106.91239929199219,
+      "device_used_bytes": 6129582080,
+      "monotonic_s": 151610.15610925
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 106.91239929199219,
+      "device_used_bytes": 6013845504,
+      "monotonic_s": 151610.35947995802
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 106.91239929199219,
+      "device_used_bytes": 6002589696,
+      "monotonic_s": 151610.5621084995
+    },
+    {
+      "util_pct": 79,
+      "system_watts": 106.91239929199219,
+      "device_used_bytes": 8924938240,
+      "monotonic_s": 151610.78181235353
+    },
+    {
+      "util_pct": 28,
+      "system_watts": 93.7798843383789,
+      "device_used_bytes": 10493673472,
+      "monotonic_s": 151611.0224462705
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 93.7798843383789,
+      "device_used_bytes": 10521051136,
+      "monotonic_s": 151611.2214244785
+    },
+    {
+      "util_pct": 15,
+      "system_watts": 93.7798843383789,
+      "device_used_bytes": 10809229312,
+      "monotonic_s": 151611.41930487502
+    },
+    {
+      "util_pct": 23,
+      "system_watts": 93.7798843383789,
+      "device_used_bytes": 11186421760,
+      "monotonic_s": 151611.616037604
+    },
+    {
+      "util_pct": 22,
+      "system_watts": 93.7798843383789,
+      "device_used_bytes": 3795288064,
+      "monotonic_s": 151611.795068041
+    },
+    {
+      "util_pct": 42,
+      "system_watts": 72.75501251220703,
+      "device_used_bytes": 5703548928,
+      "monotonic_s": 151612.005498166
+    },
+    {
+      "util_pct": 79,
+      "system_watts": 72.75501251220703,
+      "device_used_bytes": 6472630272,
+      "monotonic_s": 151612.231615208
+    },
+    {
+      "util_pct": 66,
+      "system_watts": 72.75501251220703,
+      "device_used_bytes": 7227359232,
+      "monotonic_s": 151612.41028864548
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 72.75501251220703,
+      "device_used_bytes": 7369326592,
+      "monotonic_s": 151612.6317057705
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 72.75501251220703,
+      "device_used_bytes": 7721123840,
+      "monotonic_s": 151612.8196198955
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 108.86653900146484,
+      "device_used_bytes": 7696072704,
+      "monotonic_s": 151613.03327631252
+    },
+    {
+      "util_pct": 76,
+      "system_watts": 108.86653900146484,
+      "device_used_bytes": 8093777920,
+      "monotonic_s": 151613.2320591035
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 108.86653900146484,
+      "device_used_bytes": 8590295040,
+      "monotonic_s": 151613.43662724952
+    },
+    {
+      "util_pct": 89,
+      "system_watts": 108.86653900146484,
+      "device_used_bytes": 8591392768,
+      "monotonic_s": 151613.6359336455
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 108.86653900146484,
+      "device_used_bytes": 8438120448,
+      "monotonic_s": 151613.8392852495
+    },
+    {
+      "util_pct": 70,
+      "system_watts": 101.83447265625,
+      "device_used_bytes": 9971679232,
+      "monotonic_s": 151614.098631229
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 101.83447265625,
+      "device_used_bytes": 10148052992,
+      "monotonic_s": 151614.2835656455
+    },
+    {
+      "util_pct": 81,
+      "system_watts": 101.83447265625,
+      "device_used_bytes": 7932379136,
+      "monotonic_s": 151614.45714762498
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 101.83447265625,
+      "device_used_bytes": 7805812736,
+      "monotonic_s": 151614.659451833
+    },
+    {
+      "util_pct": 82,
+      "system_watts": 101.83447265625,
+      "device_used_bytes": 7863599104,
+      "monotonic_s": 151614.863637562
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 108.4891357421875,
+      "device_used_bytes": 7419920384,
+      "monotonic_s": 151615.069100708
+    },
+    {
+      "util_pct": 88,
+      "system_watts": 108.4891357421875,
+      "device_used_bytes": 7282688000,
+      "monotonic_s": 151615.273627041
+    },
+    {
+      "util_pct": 86,
+      "system_watts": 108.4891357421875,
+      "device_used_bytes": 7048495104,
+      "monotonic_s": 151615.4813224785
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 108.4891357421875,
+      "device_used_bytes": 7048773632,
+      "monotonic_s": 151615.68478756252
+    },
+    {
+      "util_pct": 85,
+      "system_watts": 108.4891357421875,
+      "device_used_bytes": 7049428992,
+      "monotonic_s": 151615.88872706197
+    },
+    {
+      "util_pct": 84,
+      "system_watts": 116.7177505493164,
+      "device_used_bytes": 5754683392,
+      "monotonic_s": 151616.0921076035
+    },
+    {
+      "util_pct": 92,
+      "system_watts": 116.7177505493164,
+      "device_used_bytes": 9379627008,
+      "monotonic_s": 151616.363846312
+    },
+    {
+      "util_pct": 43,
+      "system_watts": 116.7177505493164,
+      "device_used_bytes": 9765814272,
+      "monotonic_s": 151616.51450679102
+    },
+    {
+      "util_pct": 26,
+      "system_watts": 116.7177505493164,
+      "device_used_bytes": 7480475648,
+      "monotonic_s": 151616.719707979
+    },
+    {
+      "util_pct": 72,
+      "system_watts": 116.7177505493164,
+      "device_used_bytes": 7745224704,
+      "monotonic_s": 151616.90369741648
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 103.38157653808594,
+      "device_used_bytes": 7693418496,
+      "monotonic_s": 151617.1061439165
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 103.38157653808594,
+      "device_used_bytes": 7469875200,
+      "monotonic_s": 151617.312104958
+    },
+    {
+      "util_pct": 87,
+      "system_watts": 103.38157653808594,
+      "device_used_bytes": 6903906304,
+      "monotonic_s": 151617.5092119375
+    }
+  ],
+  "errors": []
+}

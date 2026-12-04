@@ -1,0 +1,26 @@
+{
+  "source_url": "https://codeload.github.com/ggml-org/llama.cpp/tar.gz/7a7142b20f012d06e9a351e3ab0bc9b6553b9475",
+  "source_sha256": "747471d795cc8c402bd66cf7b5978d3834c8517084701d7faa7e6a2e41b987fc",
+  "host": "M4 Max",
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+  "build_options": [
+    "CMAKE_BUILD_TYPE:STRING=Release",
+    "GGML_CUDA:BOOL=OFF",
+    "GGML_METAL:BOOL=ON",
+    "LLAMA_BUILD_EXAMPLES:BOOL=OFF",
+    "LLAMA_BUILD_SERVER:BOOL=ON",
+    "LLAMA_BUILD_TESTS:BOOL=OFF"
+  ],
+  "compiled_libraries": {
+    "libggml-metal.1.2.0.dylib": "f636294eb9e6e15b19973449f3577c6fee9707dc2850ad95094d0b944be4973b",
+    "libllama-server-impl.dylib": "3fe4d7862a8364b2c3bd0529b43e19c08802bc750bb7aadb04f5fffc4544155c",
+    "libggml-blas.1.2.0.dylib": "fa797a1332ed82f099eac252962b2932c50634623cb079508551769b7b2c8537",
+    "libggml-base.1.2.0.dylib": "3c0a7418e690cc0c7f4731120d7cae1c386933b2cdb4547cd36696d4dcd41531",
+    "libllama.1.1.1.dylib": "ac327cb7dce6bc86ccf5374385866b2b6b70acf891d87970133bd383dd8be196",
+    "libmtmd.1.1.1.dylib": "f8e57c0c65a52661683f8a8d9ead060cc77ba24030bb873afe6e158220d5fb04",
+    "libllama-common.1.1.1.dylib": "c88e3775030a8f755aa2b4d5085c44f9d06e9c8e04e4134e78b960d493f40f07",
+    "libggml.1.2.0.dylib": "cc4c53c19d8b5fc01a02282c0690a8d2fecab6c1a253c343b78eeb5722608589",
+    "libggml-cpu.1.2.0.dylib": "375e1c8a9ae4f283677ccf572d3a7aa2516daf761cf8e70ed68adbd6263d1431"
+  },
+  "binary_sha256": "3228448153d7f17db996d9fcc0705f43a27be2bceaa5191512c4b3573a704c0f"
+}

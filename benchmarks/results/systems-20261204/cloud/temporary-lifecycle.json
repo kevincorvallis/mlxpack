@@ -1,0 +1,133 @@
+{
+  "original_vms": "Both stopped after initial capacity failures; original attached persistent disks were not used.",
+  "original_state_after_testing": [
+    {
+      "gpu": "l4",
+      "status": "TERMINATED",
+      "lastStartTimestamp": "2026-09-24T07:20:24.456-07:00",
+      "zone": "us-central1-c"
+    },
+    {
+      "gpu": "a100",
+      "status": "TERMINATED",
+      "lastStartTimestamp": "2026-10-15T07:31:49.588-07:00",
+      "zone": "us-central1-c"
+    }
+  ],
+  "temporary_vms": {
+    "a100": {
+      "attempts": [
+        {
+          "zone": "us-central1-f",
+          "request_utc": "2026-12-04T15:19:06Z",
+          "status": "RUNNING"
+        }
+      ],
+      "checked_running": true,
+      "zone": "us-central1-f",
+      "machine_type": "a2-highgpu-1g",
+      "temporary_source_image": "deeplearning-platform-release/common-cu129-ubuntu-2204-nvidia-580-v20261125",
+      "no_public_ip": true,
+      "new_disks": [
+        {
+          "gib": 100,
+          "auto_delete": true,
+          "type": "pd-balanced"
+        }
+      ],
+      "automatic_termination_s": 4500,
+      "automatic_termination_action": "DELETE",
+      "deletion_confirmed_utc": "2026-12-04T15:48:28Z",
+      "remaining_same_named_vms_across_zones": 0,
+      "remaining_same_named_disks_across_zones": 0
+    },
+    "l4": {
+      "attempts": [
+        {
+          "zone": "us-central1-a",
+          "request_utc": "2026-12-04T15:23:02Z",
+          "status": "ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS"
+        },
+        {
+          "zone": "us-central1-b",
+          "request_utc": "2026-12-04T15:23:27Z",
+          "status": "ZONE_RESOURCE_POOL_EXHAUSTED_WITH_DETAILS"
+        },
+        {
+          "zone": "us-central1-c",
+          "request_utc": "2026-12-04T15:23:57Z",
+          "status": "RUNNING"
+        }
+      ],
+      "checked_running": true,
+      "zone": "us-central1-c",
+      "machine_type": "g2-standard-16",
+      "temporary_source_image": "deeplearning-platform-release/common-cu129-ubuntu-2204-nvidia-580-v20261125",
+      "no_public_ip": true,
+      "new_disks": [
+        {
+          "gib": 100,
+          "auto_delete": true,
+          "type": "pd-balanced"
+        }
+      ],
+      "automatic_termination_s": 4500,
+      "automatic_termination_action": "DELETE",
+      "deletion_confirmed_utc": "2026-12-04T15:50:24Z",
+      "remaining_same_named_vms_across_zones": 0,
+      "remaining_same_named_disks_across_zones": 0
+    }
+  },
+  "list_price_estimate": {
+    "scope": "Temporary substitutes only. USD public list-price estimate; billing export, discounts and taxes not checked.",
+    "pricing_sources": [
+      "https://cloud.google.com/products/compute/pricing/accelerator-optimized",
+      "https://cloud.google.com/compute/disks-image-pricing",
+      "https://cloud.google.com/nat/pricing",
+      "https://cloud.google.com/deep-learning-vm/pricing"
+    ],
+    "published_rates_usd": {
+      "balanced_pd_per_gib_hour": 0.000136986,
+      "nat_per_gib": 0.045,
+      "nat_per_vm_hour": 0.0014,
+      "egress_conservative_allowance_per_gib": 0.2
+    },
+    "usage_note": "Runtime estimate includes the interval from VM creation through completion of deletion. Guest non-loopback NIC counters include internal traffic. Estimate assumes all guest bytes crossed an existing NAT and all guest TX is chargeable Internet egress at 0.20 USD/GiB. Google does not bill separate DLVM image licenses.",
+    "safety_limits": {
+      "seconds_per_vm": 4500,
+      "boot_disk_gib_each": 100,
+      "cloud_termination_action": "DELETE",
+      "total_max_compute_and_disk_usd": 6.059988230000001,
+      "aggregate_user_spend_limit_usd": 10
+    },
+    "instances": {
+      "a100": {
+        "cpu_and_gpu_hourly_usd": 3.673385,
+        "same_shape": "a2-highgpu-1g",
+        "zone": "us-central1-f",
+        "creation": "2026-12-04T07:19:13.098000-08:00",
+        "deletion_confirmed": "2026-12-04T15:48:28+00:00",
+        "creation_to_deletion_inclusive_s": 1754.902,
+        "estimate_compute_usd": 1.7906751897972224,
+        "estimate_balanced_disk_usd": 0.0066776945936666676,
+        "guest_rx_bytes": 4454839561,
+        "guest_tx_bytes": 24076281,
+        "estimate_network_upper_usd": 0.19287621319609324
+      },
+      "l4": {
+        "cpu_and_gpu_hourly_usd": 1.147208384,
+        "same_shape": "g2-standard-16",
+        "zone": "us-central1-c",
+        "creation": "2026-12-04T07:24:10.088000-08:00",
+        "deletion_confirmed": "2026-12-04T15:50:24+00:00",
+        "creation_to_deletion_inclusive_s": 1573.912,
+        "estimate_compute_usd": 0.5015569561328356,
+        "estimate_balanced_disk_usd": 0.0059889974786666664,
+        "guest_rx_bytes": 4491028778,
+        "guest_tx_bytes": 25138568,
+        "estimate_network_upper_usd": 0.1945648870664684
+      }
+    },
+    "estimated_total_usd": 2.692339938264953
+  }
+}

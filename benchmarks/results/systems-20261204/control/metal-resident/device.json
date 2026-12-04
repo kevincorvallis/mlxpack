@@ -1,0 +1,79 @@
+{
+  "scope": "entire device, sampled, includes other applications",
+  "target_interval_s": 0.2,
+  "samples": [
+    {
+      "util_pct": 7,
+      "system_watts": 57.2585563659668,
+      "device_used_bytes": 2278047744,
+      "monotonic_s": 150612.5690586245
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 57.2585563659668,
+      "device_used_bytes": 2438873088,
+      "monotonic_s": 150612.770603104
+    },
+    {
+      "util_pct": 10,
+      "system_watts": 57.2585563659668,
+      "device_used_bytes": 7017332736,
+      "monotonic_s": 150612.97158043698
+    },
+    {
+      "util_pct": 0,
+      "system_watts": 70.00101470947266,
+      "device_used_bytes": 6995509248,
+      "monotonic_s": 150613.1759997705
+    },
+    {
+      "util_pct": 83,
+      "system_watts": 70.00101470947266,
+      "device_used_bytes": 6974144512,
+      "monotonic_s": 150613.3782798745
+    },
+    {
+      "util_pct": 92,
+      "system_watts": 70.00101470947266,
+      "device_used_bytes": 6973931520,
+      "monotonic_s": 150613.580804041
+    },
+    {
+      "util_pct": 93,
+      "system_watts": 70.00101470947266,
+      "device_used_bytes": 7017971712,
+      "monotonic_s": 150613.7849097705
+    },
+    {
+      "util_pct": 93,
+      "system_watts": 70.00101470947266,
+      "device_used_bytes": 6974128128,
+      "monotonic_s": 150613.9893081875
+    },
+    {
+      "util_pct": 93,
+      "system_watts": 121.63533782958984,
+      "device_used_bytes": 7017529344,
+      "monotonic_s": 150614.193597729
+    },
+    {
+      "util_pct": 94,
+      "system_watts": 121.63533782958984,
+      "device_used_bytes": 7129317376,
+      "monotonic_s": 150614.396369208
+    },
+    {
+      "util_pct": 93,
+      "system_watts": 121.63533782958984,
+      "device_used_bytes": 7129317376,
+      "monotonic_s": 150614.60142402048
+    },
+    {
+      "util_pct": 94,
+      "system_watts": 121.63533782958984,
+      "device_used_bytes": 7107608576,
+      "monotonic_s": 150614.801596375
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,676 @@
+[
+  {
+    "name": "Qwen3.8-Flash-Next-oQ4e-mtp",
+    "files": [
+      {
+        "file": "chat_template.jinja",
+        "size": 8952,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "c0c686f9c38d70d179fb7b5f5aa7530bc913dda3",
+        "local_sha256": "c3cf9e34abf4f9e36c2d72165aa9c132d3e2a725b6c2586aaa3a8af9d7a81041",
+        "published_metadata_match": true
+      },
+      {
+        "file": "config.json",
+        "size": 190033,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "5d56f49a3f522fa70212f94130ce787a674d3396",
+        "local_sha256": "fe162c81dce6c9f9e1003b7948fc3bd52f8dc53b0ec51a25490f6fec72c1c00f",
+        "published_metadata_match": true
+      },
+      {
+        "file": "generation_config.json",
+        "size": 202,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "023756cfadf88e5bf69eefeee3e172f38c448d64",
+        "local_sha256": "e70c136c1b78ddc1fb0905bac8e733a4dc448d4f852a5dd75143fffc70be550e",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00001-of-00021.safetensors",
+        "size": 5042702304,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "2dda5339ab31099d2d93a22bf7216d615b57882a0a63f03546a326cf79c9ff21",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00002-of-00021.safetensors",
+        "size": 5000033542,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "4451478cf757dc72bc7223ed9f51f0024a09c89f5cd98fd4c8c067d4160618f5",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00003-of-00021.safetensors",
+        "size": 5000033548,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "a3f43ee69264e65894845463e603f898a16290cec51e960c008fc8c159190892",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00004-of-00021.safetensors",
+        "size": 5000033548,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "0d0e8868e906b58a86d9a22a300dfa0418fd6ff5f7b423e212a2a22854e0e78e",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00005-of-00021.safetensors",
+        "size": 5000033550,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "6ad381a090afc734e8aade2f72e1bb17bdc59163d9e5ffb230a5fb8bf6e9887c",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00006-of-00021.safetensors",
+        "size": 5000033600,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "6932d98dd4043708452fdccb10e823a82bde64423ef97bd4ededf72df508945f",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00007-of-00021.safetensors",
+        "size": 5014171471,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "7d843cbd48fbb10ffa1e8995f4905cc31e3a042c5f70041c33bb0d72fa0b14e8",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00008-of-00021.safetensors",
+        "size": 5158159691,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "1044e2fe752845cc984ea412828b502d8ac6487c701a5fc2768f2a718675419f",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00009-of-00021.safetensors",
+        "size": 5190455847,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "9d7dcb3dc383b11edfeb62fa8c818e7b253ed0c0dc706e3fa2af86bcb797863c",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00010-of-00021.safetensors",
+        "size": 5190455845,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "e2fadc1b9e431db396a86e7cbe835df100316c008788c24ea0ef3088b8ab94f3",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00011-of-00021.safetensors",
+        "size": 5190455887,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "22ae3b2f6c8f72eed611effe6d44d473b35726d131db240de9e79aa288985f72",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00012-of-00021.safetensors",
+        "size": 5190455886,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "f8a8cd09a80b4e57c4874a285a8d41deef9e1e7ec7a9a21b243e723ad5b85149",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00013-of-00021.safetensors",
+        "size": 5190455880,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "d4d474d2d1034003fe56115a00b7e19bae2133a7e4c1c5de51df71a479f4395f",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00014-of-00021.safetensors",
+        "size": 5190455886,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "aa31d97dabce6f7c41033c24ae463a0b25c37c12c306f5ec08ecef7d92708181",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00015-of-00021.safetensors",
+        "size": 5190455896,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "504f4b85490563b5255f7cf77c49cebff7025619704124dcce3a780d0657be96",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00016-of-00021.safetensors",
+        "size": 5190455890,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "f2896cd1e81d9fa937b2c505a5bdbd2abd9a8fc5c9561319295aa85e355cc196",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00017-of-00021.safetensors",
+        "size": 5190455894,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "2482ab31cf292a0caa59ec7516431e2f5e1a7b93f27b3426a1b5994d3d04aa3d",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00018-of-00021.safetensors",
+        "size": 5190455880,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "2e2b5ea168dc812b19cbd2a9e0e7654a5f3ab0c09a585e00bdfaf5a0db5955ac",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00019-of-00021.safetensors",
+        "size": 5190455884,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "e16dca88d64ddbf32e05a06a77fbf767325819bbbb687710d326bad71f01c295",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00020-of-00021.safetensors",
+        "size": 5190455892,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "ca4b8aa1c6fac24d6afd50c92b8c14941addbd6093d3bb5ff3d387a0427f85fd",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00021-of-00021.safetensors",
+        "size": 3774876856,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "d0d17187afed1f44e333994cbde5a8fefdc0d89d682efba75a73bb3d5a4bded6",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "size": 405177,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "1fd9d50a1170f4acf0ad7b625015c854d759590d",
+        "local_sha256": "41fff18a5c10c4dc168c97d38b721a61fd26307085d679519294976e69e28627",
+        "published_metadata_match": true
+      },
+      {
+        "file": "oq_imatrix_report.json",
+        "size": 67046,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "dc44bf5a153a34850b1ebd2bc2111e84f567330a",
+        "local_sha256": "5192ac7b94730ccfc64c20001f2a330b8767a77cf5af2e025004ee2ebcb5a55c",
+        "published_metadata_match": true
+      },
+      {
+        "file": "preprocessor_config.json",
+        "size": 390,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64",
+        "local_sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+        "published_metadata_match": true
+      },
+      {
+        "file": "tokenizer.json",
+        "size": 12809320,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "local_sha256": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3",
+        "published_metadata_match": true
+      },
+      {
+        "file": "tokenizer_config.json",
+        "size": 17928,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "5de744b3fca2129d7186979ae47c06be33903243",
+        "local_sha256": "b11349aafa7cdc6a320767cf7ceb29ed82f7eda5d65e8e0819e76f0ce947bf27",
+        "published_metadata_match": true
+      },
+      {
+        "file": "vocab.json",
+        "size": 6722759,
+        "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+        "download_etag": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176",
+        "local_sha256": "ce99b4cb2983d118806ce0a8b777a35b093e2000a503ebde25853284c9dfa003",
+        "published_metadata_match": true
+      }
+    ],
+    "repo_id": "d9beuD/Qwen3.8-Flash-Next-oQ4e-mtp",
+    "revision": "0b047d1542f6778de69baa70c9663c9c99838832",
+    "shards": 21,
+    "shard_bytes": 106275548677,
+    "verification": "Downloaded local sidecar revisions, ETags and actual lengths match the complete publisher shard list. Non-weight local SHA256 fields are direct reads. Shard bodies were not rehashed."
+  },
+  {
+    "name": "DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp",
+    "files": [
+      {
+        "file": ".gitattributes",
+        "size": 1519,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+        "local_sha256": "11ad7efa24975ee4b0c3c3a38ed18737f0658a5f75a0a96787b576a78a023361",
+        "published_metadata_match": true
+      },
+      {
+        "file": "LICENSE",
+        "size": 1084,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "d62e3bef9f054f21b7fc616365850fbf879a99ff",
+        "local_sha256": "f2c6c602815669d292889e5be8c802f2ed950653b77999b1584e8e6aed25d040",
+        "published_metadata_match": true
+      },
+      {
+        "file": "README.md",
+        "size": 3042,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "0a232939078fec4d8b06e4392f4ebce83f781389",
+        "local_sha256": "e5eb387811c32bdf7e339c2ff2a58ed05484ed81d325b37a436e13e09542979b",
+        "published_metadata_match": true
+      },
+      {
+        "file": "config.json",
+        "size": 134564,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "7a648bb5b669ee9e2ad904af0df17ea961a3e962",
+        "local_sha256": "7dcac870f8dc00d6ee3a168e5439c68e143fde52cc0c9d55162fbaafb042a231",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00001-of-00053.safetensors",
+        "size": 61442669536,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "690072f5285b87c546f3f201a335d80e9fb9d2ebac42adb10661fc597ef75ac4",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00002-of-00053.safetensors",
+        "size": 61440987296,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "4631630246946c8e7a9137c343cef999e937b59f1542f8fcf3963ac1ca828627",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00003-of-00053.safetensors",
+        "size": 4009238331,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "f66ab6502699ffb979c4b52e8bf42a3e338ae430f994fe9afd47d79caaebdb93",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00004-of-00053.safetensors",
+        "size": 4348774044,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "1a78039bf4e4b77d96138654df3e171ba3b328a5957879a1796b017d20a7585a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00005-of-00053.safetensors",
+        "size": 4175101845,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "5ba29e9e5da52c202e6cfc574fdd045a0eea7b0bd1f1f9931ee25b6f8555f736",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00006-of-00053.safetensors",
+        "size": 4999380493,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "02503c493167a5a5fbfe53fdb19506666e1c0de91bdd6e1c087668561c7021ae",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00007-of-00053.safetensors",
+        "size": 4967329099,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "8cd5a643a7e10461be04f4d418554a541027904a9573569995ea8417216aef29",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00008-of-00053.safetensors",
+        "size": 4899088572,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "c1278670a04126871cd885311a0992f613f1ac450642c3fb42274ec509266b63",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00009-of-00053.safetensors",
+        "size": 4362562376,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "7f4e22ada08616ccbfee09362a5248ec4ab98d0bf54b123830db9e86e5eb9253",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00010-of-00053.safetensors",
+        "size": 4175101783,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "0166b32e662a43d96cae62511b61ce9172fd68a93d656c57f2483290a74b42ec",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00011-of-00053.safetensors",
+        "size": 4175101849,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "cc11d288ff513cea5cfe1e652e3e204797c383d8d32d93bc0e95b46287128410",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00012-of-00053.safetensors",
+        "size": 4999380485,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "9a86e797fee519dec15fe9ae804c69491896569cafe1da5fd1b365458667692f",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00013-of-00053.safetensors",
+        "size": 4967329103,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "4c68689d7da78a66f193df0f4e297bee64be39c97ad88aa16647f6232cadb8e5",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00014-of-00053.safetensors",
+        "size": 4045806070,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "db7f6deb709c2be5c8791c22f6e08734a0c3c639982a78ed56c71ad2e5b42037",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00015-of-00053.safetensors",
+        "size": 3608870699,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "d61d878d9fc334026621a35ce6a7cbf8d15210e81f0909cff623bd7aa4b595a6",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00016-of-00053.safetensors",
+        "size": 3620259021,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "e9aee3785ea537401a49f62e83445f6a2a16bf36cccd2a1c6665d8858b4ea0fb",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00017-of-00053.safetensors",
+        "size": 4999380435,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "ebc83b0d0ad2ab043c046da26956c89a47b6a1a3cb1d9c47a8d4a189c96002e8",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00018-of-00053.safetensors",
+        "size": 3988686371,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "3e34889e7439957b5bc03d908394fca976eda07d80a7e7d808b7478cff472913",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00019-of-00053.safetensors",
+        "size": 3614616214,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "a35b3a1f30903af2949f8fb583a2d1194cf9e0b27c0c3f19a6d23dccac1162b4",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00020-of-00053.safetensors",
+        "size": 3614616234,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "2335ba1b77e0f38c023fcbaa8d3084b2a61838a8678fcef5ffd384b848ebf362",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00021-of-00053.safetensors",
+        "size": 4816910924,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "8cb21e14401b1a8b2ab0648e0d02e105e001f1882a9a622c1e9e044e7bcffae6",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00022-of-00053.safetensors",
+        "size": 4524815456,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "b3918cfa169b0686bd051b0549f1d62dfce12f7f9dfd62e935d6b61839e30ec4",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00023-of-00053.safetensors",
+        "size": 3608870775,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "baabd4367f2837bf97fa8301f414a1edecc76c531320436ef895692daf790296",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00024-of-00053.safetensors",
+        "size": 3608870722,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "ce961ab566f86d71ddbe50323f4a7dcfb246b5d707577b5ded1656e252df7f2e",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00025-of-00053.safetensors",
+        "size": 3963618074,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "85319a796dcecb86f60bc8fbbb03cb8ac1cde5262ea1ef4f1f8b297790dbcfdc",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00026-of-00053.safetensors",
+        "size": 3608870803,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "3f0fed2fa6390a1e41affa9cddf033bccd2b218b4b4560606d9606899a04523a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00027-of-00053.safetensors",
+        "size": 3608870815,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "919009a756a5c1d6fdf5be8979f80af68050145fce3d1677d5c9d9f109a36a94",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00028-of-00053.safetensors",
+        "size": 4996102998,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "d0eb4e85509555dd83c47029c6779f29bb06c82f43810f189dd68ec85adb7917",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00029-of-00053.safetensors",
+        "size": 4147751169,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "5d996e06943fe1d296e8e1ef0ce10008055e2755a141349480d4092d7a6a7146",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00030-of-00053.safetensors",
+        "size": 3608870716,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "abc0718c5da63d4cd4be259bde92ff2e66db05fabb611a3078137b315dda5aa3",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00031-of-00053.safetensors",
+        "size": 4999380489,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "2c252d8884c6152fc13adf6fd1666f6b263633dc92e799d5926e9d58800431e2",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00032-of-00053.safetensors",
+        "size": 3988686373,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "5675866bf8f6995e47e58009f243a68559abaa26055e421cbe33cdb044ee3bb1",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00033-of-00053.safetensors",
+        "size": 3608870785,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "b50fce18f7c392d7568d42281cf6a93ea7f9d6d4d9a436a20f5e9e18b7dc60d0",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00034-of-00053.safetensors",
+        "size": 3608870759,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "6a70f2546d25586bd09ddc74d5a89f74f9f8497ae846b1f5d5bbd95a6762a2b2",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00035-of-00053.safetensors",
+        "size": 4996102988,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "d28a18a68eb05730c682770f38681b4bcc3bd65caaab0d2a5568e3886b74016a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00036-of-00053.safetensors",
+        "size": 4055251582,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "d4f0812a00a07750b162d2f0aaf78fd2b61568c67c5a710616ac85ce49c7be7b",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00037-of-00053.safetensors",
+        "size": 3608870802,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "190b86ebf3c5e3e81eabdcfba7c3e084ec775f1dfc68f54be7c70a9b9345427a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00038-of-00053.safetensors",
+        "size": 4999380499,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "ee0d936d3b26835595a10b99bad29b887c99cd387ead56b240f371bca2e8d1fa",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00039-of-00053.safetensors",
+        "size": 4967329087,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "890036a49f833c17e728a2e54daeec23cdad921475cda13ce219972d6a8384ef",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00040-of-00053.safetensors",
+        "size": 4954553050,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "e6ead7116ea58239063e9cffd66cbf2537d4e8723e3884c70a5ca3ed3f0595a5",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00041-of-00053.safetensors",
+        "size": 4979676309,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "52989f4c22018750dc166d548805a9907129150b2d8f99eb331e3a59637ac75a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00042-of-00053.safetensors",
+        "size": 4356166224,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "f771a5b89bacf04196f469b186ccd61f82ae469c41b4a8f8aa9ecdf96ae216c2",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00043-of-00053.safetensors",
+        "size": 3608870722,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "c791690d9e22817fdcadf19a8da99a4417007f9a667079ae127ec8fcd854caca",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00044-of-00053.safetensors",
+        "size": 4995448931,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "85b733e8cc958ad4d1aaac77b0f454b62b8cf5d61c9186151ae13ffe8972eae8",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00045-of-00053.safetensors",
+        "size": 4985608671,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "1e6d3f02831ac5dd4d11289d74055ded539b24f1a83013044400e967c7fd400c",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00046-of-00053.safetensors",
+        "size": 4954553036,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "0815ef47b55986da6f69ce8976398288e8a89999cd4fb39481b82ac2132e06be",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00047-of-00053.safetensors",
+        "size": 4985626695,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "5037f340ffb4c4547c5c883d0c6f205442152d592f1ce7679295799d2f6c803e",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00048-of-00053.safetensors",
+        "size": 3027807177,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "3b511958947db5dc53bfa3f58f495c1f042766443690cba4679a69caeb0b387c",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00049-of-00053.safetensors",
+        "size": 3608870795,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "519830935dc790bc2445b160bf2dca52e56ac0ae7e714d406e20c7bfdfb7c08d",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00050-of-00053.safetensors",
+        "size": 3608870809,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "29f1a43f531fe2aa4ad331ed58f1c2b43c804d1bc7f02c657dd66b21c85a882a",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00051-of-00053.safetensors",
+        "size": 4999380497,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "2cc5d3b46bb8748a9fa2218002539ba03bc4004debf1bf08a88c56cb5e1751a7",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00052-of-00053.safetensors",
+        "size": 4967329081,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "cbd52bec66b3d7e2e8c6fe9864f60ab5641e8aeaf1e430554fee4e29095517c5",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model-00053-of-00053.safetensors",
+        "size": 4899088574,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "823434b7d2bb3579164204630733394a8f4b9cb19f85a84530cf2e73bdda2346",
+        "published_metadata_match": true
+      },
+      {
+        "file": "model.safetensors.index.json",
+        "size": 196079,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "0290303a357cc375a8201a5d750730ba2026dcba",
+        "local_sha256": "cf5d05c50ce04258ece0b1d47f9abb9f8ff0eeb62665088042b3088a866714d0",
+        "published_metadata_match": true
+      },
+      {
+        "file": "quantization_report.json",
+        "size": 53579,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "05aa9c89886bed726902bf78d461a2c238bd054d",
+        "local_sha256": "dc9c16da3c96aa969a05deeb4443a565543315aebcdf655c895f0a9b273f03cf",
+        "published_metadata_match": true
+      },
+      {
+        "file": "tokenizer.json",
+        "size": 6367257,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "6a15814dd25c934028034531da744c689f87ff21",
+        "local_sha256": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+        "published_metadata_match": true
+      },
+      {
+        "file": "tokenizer_config.json",
+        "size": 801,
+        "revision": "cc479345049765aef63d85601527686baed36ef1",
+        "download_etag": "f3dad388a2bbfd6a8605bd02754acd86d9ca5112",
+        "local_sha256": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547",
+        "published_metadata_match": true
+      }
+    ],
+    "repo_id": "mlx-community/DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp",
+    "revision": "cc479345049765aef63d85601527686baed36ef1",
+    "shards": 53,
+    "shard_bytes": 342712426243,
+    "verification": "Downloaded local sidecar revisions, ETags and actual lengths match the complete publisher shard list. Non-weight local SHA256 fields are direct reads. Shard bodies were not rehashed."
+  }
+]

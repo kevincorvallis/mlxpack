@@ -1,0 +1,14 @@
+[
+  {
+    "lastStartTimestamp": "2026-09-24T07:20:24.456-07:00",
+    "lastStopTimestamp": "2026-12-04T07:14:08.555-08:00",
+    "status": "TERMINATED",
+    "label": "L4"
+  },
+  {
+    "lastStartTimestamp": "2026-10-15T07:31:49.588-07:00",
+    "lastStopTimestamp": "2026-12-04T07:14:46.769-08:00",
+    "status": "TERMINATED",
+    "label": "A100"
+  }
+]

@@ -1,0 +1,14 @@
+model: Qwen3.8-Flash-Next-oQ4e-mtp  (106 GB weights)
+[load] trunk resident in 2.0s (experts stay on SSD)
+[load] draft head in 0.6s
+machine RAM: 39 GB  |  expert budget: 7.9 GiB
+
+```python
+def find_first_duplicate(lst: list) -> int | None:
+    """
+    Returns the first duplicate element in a list.
+    A duplicate is defined as an element that appears more than once.
+    The
+
+--- 48 tokens in 5.3s = 9.01 tok/s | model 106 GB on 39 GB RAM | peak resident 14.5 GB | hit rate 75.1% | streamed 16.5 GB from SSD ---
+--- pipeline: 12/14 drafts accepted, tokens per step {1: 1, 2: 4, 3: 4}, 27 plain steps, gate on ---
