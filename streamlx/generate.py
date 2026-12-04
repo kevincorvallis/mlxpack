@@ -285,6 +285,8 @@ def main() -> int:
             "load_and_prefill_seconds": decode_start - run_start,
             "decode_seconds": dt, "tokens_per_second": n / dt,
             "decode_reads": reader.reads, "decode_bytes": reader.bytes_read,
+            "decode_fetch_seconds": st["fetch_s"],
+            "decode_hits": st["hits"], "decode_misses": st["misses"],
             "darwin_process_disk_read_bytes": disk_after,
             "darwin_decode_disk_read_bytes": (disk_after - disk_before
                                               if disk_after is not None and disk_before is not None
