@@ -32,7 +32,22 @@ This second 18-run test repeated all six permutations on the same Mac and prompt
 
 Compact cut read wait by 17.7% (3.06–3.31 s vs 3.79–3.99 s for stock). It beat stock in 6 of 6 groups on read wait and 5 of 6 on tokens/s. Full cut read wait by 13.5% (3.27–3.48 s) and beat stock in 6 of 6 groups on both metrics. Compact also beat full on read wait in 6 of 6 groups.
 
-Single-piece 819 KiB weight reads go straight into pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch. Compact keeps weight reads zero-copy and shares shard pages warmed during prefill. It coalesces only the six small 50 KiB scale and bias rows into one 307 KiB read.
+Single-piece 800 KiB weight reads go straight into pool slot buffers with zero copy. Multi-piece spans in a full pack copy all 15.5 GB through per-thread scratch. Compact keeps weight reads zero-copy and shares shard pages warmed during prefill. It coalesces only the six small 50 KiB scale and bias rows into one 300 KiB read.
+
+### Longer decode and a second model family (cold cache)
+
+Two additional cold-cache tests checked whether the gain holds over longer responses and across a second MoE architecture with larger scale and bias rows. Both ran with `--evict-file-cache` in balanced `stock, compact, compact, stock` order. Every run started at 0.00 GB cached and matched every output token and text.
+
+![Cold-cache read wait reduction and decode throughput gain across Qwen3.8 and DeepSeek-V4.1](cross-model-benchmark.png)
+
+| Workload | Budget | Added GiB | Stock tok/s | Compact tok/s | Stock read wait | Compact read wait | Read calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Qwen3.8 (99 GiB, 154 tok, 57 GB read) | 8 GiB | 7.03 | 6.23 | 7.20 (+15.6%) | 15.22 s | 11.95 s (-21.5%) | 183,706 → 82,104 |
+| DeepSeek-V4.1 (319 GiB, 24 tok, 45 GB read) | 4 GiB | 31.64 | 1.89 | 2.17 (+14.7%) | 8.71 s | 7.81 s (-10.4%) | 30,791 → 13,794 |
+
+On the 154-token Qwen3.8 answer (the prompt reached EOS at 154 tokens), compact beat stock on every run with zero overlap. Whole-command wall time dropped 12.0% (32.00 to 28.15 seconds). [Qwen 154-token cold measurements](../benchmarks/results/decode-qwen-154tok-cold.json)
+
+The second test used the 319.18 GiB `DeepSeek-V4.1-Flash-1017-oQ2.5e-mtp` checkpoint (53 shards: 9.91 GiB trunk, 114.75 GiB SSD Engram, 187.03 GiB SSD experts). Each scale or bias row is 360 KiB, 7.2 times larger than Qwen's 50 KiB. Building the 31.64 GiB version 3 compact pack took 21.00 seconds (versus 185.62 GiB for a full pack). Compact beat stock on every run on both decode speed (2.14–2.19 vs 1.73–2.05 tok/s) and read wait (7.79–7.83 vs 8.16–9.27 seconds). Peak MLX memory stayed flat at 16.07 GB across all four runs. [DeepSeek-V4.1 cold measurements](../benchmarks/results/decode-deepseek-cold.json)
 
 ## Served coding requests
 
@@ -58,6 +73,8 @@ streamlx pack "$model" --layout compact --output "$compact"
 streamlx pack "$model" --layout full --output "$full"
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --out bench-runs/layouts
 python benchmarks/compare_pack.py "$model" "$full" --compact "$compact" --evict-file-cache --out bench-runs/layouts-cold
+python benchmarks/compare_pack.py "$model" "$compact" --tokens 256 --evict-file-cache --out bench-runs/qwen-long-cold
+python benchmarks/compare_pack.py "$deepseek_model" "$deepseek_compact" --budget-gib 4 --tokens 24 --evict-file-cache --out bench-runs/deepseek-cold
 ```
 
 For the served comparison, check out upstream commit `4d5b997a1a45057ee24b725ef5474c2329779575`. Pass that checkout to the runner.
