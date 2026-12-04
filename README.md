@@ -14,13 +14,25 @@ I ran models up to 319 GiB on a 36 GiB M4 Max Mac Studio with an OWC Envoy Ultra
 | Qwen3.8-Flash-Next (99 GiB) | 154 | 13.0 GB | 6.23 tokens/s | 7.20 tokens/s | 7.03 GiB |
 | DeepSeek-V4.1-Flash (319 GiB) | 24 | 16.1 GB | 1.89 tokens/s | 2.17 tokens/s | 31.64 GiB |
 
+![Thunderbolt 5 streaming from 99 GiB to 319 GiB on a 36 GiB Mac](docs/cross-model-benchmark.png)
+
 In the 48-token Qwen test, compact used about one ninth as much extra disk space as the 63.28 GiB full pack. The two packs decoded at about the same speed. Compact spent less time waiting for reads in all six test groups.
 
 ![Streaming a 99 GiB MoE model on a 36 GiB Mac over Thunderbolt 5](docs/layout-benchmark.png)
 
+![Run-by-run consistency across all 6 cold-cache permutation groups](docs/permutation-consistency.png)
+
 On a separate 16 GiB Qwen model, warm unified memory reached 108.1 tokens/s. With compact packing and a cold file cache, the external SSD reached 6.10 tokens/s and the 500 GB internal SSD reached 5.08 tokens/s.
 
 ![Unified RAM vs Internal Apple SSD vs Thunderbolt 5 SSD on one M4 Max](docs/storage-tiers-benchmark.png)
+
+Over HTTP with Qwen's native draft head, compact finished 2,000-token coding requests sooner than stock. On matched hardware with 64 of 512 experts resident, it also finished 8.8% sooner than oMLX 0.8.5rc2 by median.
+
+![Served 2,000-token coding requests and matched-hardware oMLX comparison](docs/served-and-omlx.png)
+
+For ~100 GiB models, buying 128 GB unified RAM beats 36 GB plus a Thunderbolt 5 SSD on tokens/s per dollar. Streaming helps when you already own a 36 GB Mac or want 300+ GiB models without a $22,299 512 GB M5 Ultra.
+
+![Hardware economics: Thunderbolt 5 SSD streaming vs. buying Apple unified RAM](docs/cost-performance.png)
 
 [Benchmark protocol and raw results](docs/benchmarks.md) · [Thunderbolt 5 write-up](docs/thunderbolt5-moe-streaming.md)
 
